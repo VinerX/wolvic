@@ -7,6 +7,7 @@ package com.igalia.wolvic.browser.engine
 import android.content.Context
 import com.igalia.wolvic.BuildConfig
 import com.igalia.wolvic.browser.SettingsStore
+import com.igalia.wolvic.utils.DeviceType
 import com.igalia.wolvic.browser.api.WContentBlocking
 import com.igalia.wolvic.browser.api.WFactory
 import com.igalia.wolvic.browser.api.WRuntime
@@ -37,12 +38,21 @@ object EngineProvider {
                     .build())
             builder.displayDensityOverride(settingsStore.displayDensity)
             builder.displayDpiOverride(settingsStore.displayDpi)
-            // This calculation ensures that screen.width and screen.height are always greater or
-            // equal than window.innerWidth and window.innerHeight, even with different densities.
-            builder.screenSizeOverride(
-                (settingsStore.maxWindowWidth * settingsStore.displayDpi / 100.0).toInt(),
-                (settingsStore.maxWindowHeight * settingsStore.displayDpi / 100.0).toInt()
-            )
+            // Gecko can use the reported screen as the fullscreen viewport. Quest keeps
+            // the browser surface at its configured size when entering fullscreen.
+            val useWindow = DeviceType.isOculus6DOFBuild() && BuildConfig.FLAVOR_backend == "gecko"
+            if (useWindow) {
+                val textureScale = settingsStore.displayDpi / 100f
+                builder.screenSizeOverride(
+                    kotlin.math.ceil(settingsStore.windowWidth * textureScale).toInt(),
+                    kotlin.math.ceil(settingsStore.windowHeight * textureScale).toInt()
+                )
+            } else {
+                builder.screenSizeOverride(
+                    (settingsStore.maxWindowWidth * settingsStore.displayDpi / 100.0).toInt(),
+                    (settingsStore.maxWindowHeight * settingsStore.displayDpi / 100.0).toInt()
+                )
+            }
             builder.enterpriseRootsEnabled(settingsStore.isSystemRootCAEnabled)
             builder.inputAutoZoomEnabled(false)
             builder.doubleTapZoomingEnabled(false)
