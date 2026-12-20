@@ -9,11 +9,16 @@ const video = {currentSrc: "https://cdn.invalid/movie.mp4", readyState: 3,
   clientWidth: 640, clientHeight: 360};
 let onRequest, response;
 const root = {matches: () => false, querySelectorAll: () => [video]};
-const doc = {fullscreenElement: root};
+const eventsByType = {};
+const listen = (type, f) => { eventsByType[type] = f; };
+const doc = {fullscreenElement: root, addEventListener: listen};
 const entries = [];
-const port = {onMessage: {addListener: f => onRequest = f}, postMessage: m => response = m};
+let disconnect, reconnect, connections = 0;
+const port = {onDisconnect: {addListener: f => disconnect = f}, disconnect: () => disconnect(),
+  onMessage: {addListener: f => onRequest = f}, postMessage: m => response = m};
 vm.runInNewContext(js, {
-  browser: {runtime: {connectNative: () => port}}, window: {addEventListener() {}},
+  browser: {runtime: {connectNative: () => { connections++; return port; }}}, window: {addEventListener: listen},
+  clearTimeout() { reconnect = undefined; }, setTimeout(f) { reconnect = f; },
   document: doc, location: {href: "https://embed.invalid/watch"}, URL,
   performance: {getEntriesByType: () => entries}
 });
@@ -25,6 +30,25 @@ function resolve() {
 }
 assert.equal(response, undefined);
 assert.equal(resolve(), video.currentSrc);
+video.ended = true;
+assert.equal(resolve(), video.currentSrc);
+video.ended = false;
+doc.fullscreenElement = {matches: () => false, querySelectorAll: () => [], shadowRoot: root};
+assert.equal(resolve(), video.currentSrc);
+doc.fullscreenElement = root;
+disconnect();
+reconnect();
+assert.equal(connections, 2);
+eventsByType.fullscreenchange();
+assert.equal(connections, 2);
+eventsByType.pagehide();
+eventsByType.pageshow();
+assert.equal(connections, 3);
+doc.hidden = true;
+disconnect();
+doc.hidden = false;
+eventsByType.visibilitychange();
+assert.equal(connections, 4);
 video.mediaKeys = {};
 assert.equal(resolve(), undefined);
 video.mediaKeys = null;

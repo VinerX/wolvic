@@ -1,15 +1,27 @@
 // Resolve only on a native request, in the document owning the fullscreen video.
-function fullscreenVideo() {
-  const root = document.fullscreenElement;
+function fullscreenVideo(includeEnded = false) {
+  let root = document.fullscreenElement;
+  while (root?.shadowRoot?.fullscreenElement) root = root.shadowRoot.fullscreenElement;
   if (!root || root.matches("iframe,frame")) return null;
-  const videos = root.matches("video") ? [root] : Array.from(root.querySelectorAll("video"));
+  const videos = [];
+  function collect(node) {
+    if (node.matches?.("video")) videos.push(node);
+    else {
+      videos.push(...node.querySelectorAll("video"));
+      if (node.shadowRoot) collect(node.shadowRoot);
+      for (const child of node.querySelectorAll("*")) {
+        if (child.shadowRoot) collect(child.shadowRoot);
+      }
+    }
+  }
+  collect(root);
   const area = v => v.clientWidth * v.clientHeight;
-  return videos.filter(v => v.readyState && area(v) > 0 && !v.ended)
+  return videos.filter(v => v.readyState && area(v) > 0 && (includeEnded || !v.ended))
     .sort((a, b) => Number(a.paused) - Number(b.paused) || area(b) - area(a))[0];
 }
 
 function resolveVideo() {
-  const video = fullscreenVideo();
+  const video = fullscreenVideo(true);
   if (!video || video.mediaKeys || video.srcObject) return null;
   const https = value => {
     try {
@@ -19,9 +31,9 @@ function resolveVideo() {
       return url.href.length <= 8192 ? url.href : null;
     } catch { return null; }
   };
-  const direct = https(video.currentSrc);
+  const direct = https(video.currentSrc || video.src);
   if (direct) return direct;
-  if (!video.currentSrc.startsWith("blob:")) return null;
+  if (!video.currentSrc?.startsWith("blob:")) return null;
   const manifests = performance.getEntriesByType("resource")
     .map(r => https(r.name)).filter(url => url && /\.(m3u8|mpd)(\?|$)/i.test(url));
   const distinct = [...new Set(manifests)];
@@ -50,9 +62,22 @@ function toggleLoop(video) {
   video.loop = !original;
 }
 
+let channel;
+let retry;
+let failures = 0;
+
 function connect() {
+  if (channel) return;
+  clearTimeout(retry);
   const port = browser.runtime.connectNative("cinemaDownload");
+  channel = port;
+  port.onDisconnect.addListener(() => {
+    if (channel !== port) return;
+    channel = null;
+    if (!document.hidden && failures < 5) retry = setTimeout(connect, 250 * 2 ** failures++);
+  });
   port.onMessage.addListener(({request, action = "source"}) => {
+    failures = 0;
     if (action === "loopState" || action === "toggleLoop") {
       const video = fullscreenVideo();
       if (!video || video.srcObject || !Number.isFinite(video.duration) || video.duration <= 0) return;
@@ -66,4 +91,17 @@ function connect() {
   });
 }
 connect();
-window.addEventListener("pageshow", e => { if (e.persisted) connect(); });
+function resume() {
+  failures = 0;
+  if (!document.hidden) connect();
+}
+
+window.addEventListener("pagehide", () => {
+  clearTimeout(retry);
+  const previous = channel;
+  channel = null;
+  previous?.disconnect();
+});
+window.addEventListener("pageshow", resume);
+document.addEventListener("visibilitychange", resume);
+document.addEventListener("fullscreenchange", resume);

@@ -10,6 +10,9 @@
     <string name="offline_add">В очередь на ПК</string>
     <string name="offline_cancel">Отменить последнее</string>
     <string name="offline_resolving">Поиск источника в плеере…</string>
+    <string name="offline_offer_page">Нет прямой ссылки. Отправить адрес страницы на ПК без cookies? Может скачаться другой ролик.</string>
+    <string name="offline_by_page">Искать по странице</string>
+    <string name="offline_changed">Страница или режим изменились. Открой ролик на весь экран и повтори.</string>
     <string name="offline_no_source">Плеер не предоставил доступный источник HTTPS.</string>
     <string name="offline_queued">В очереди на ПК</string>
     <string name="offline_fetch">Скачивание на ПК</string>

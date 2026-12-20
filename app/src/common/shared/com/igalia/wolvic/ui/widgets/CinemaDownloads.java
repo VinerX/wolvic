@@ -109,7 +109,52 @@ final class CinemaDownloads extends CinemaControls {
         panel.removeCallbacks(poll);
         panel.setVisibility(target == null ? View.GONE : View.VISIBLE);
         cancel.setEnabled(false);
+        configureAction(null);
+        if (target != null && !sending && job.isEmpty()) status.setText(R.string.offline_notice);
         if (target != null && !sending && !job.isEmpty()) query("status");
+    }
+
+    private boolean samePlayer(Session session, String page) {
+        return window != null && window.canStreamDepth() && window.getSession() == session
+                && session.isActive() && page.equals(session.getCurrentUri());
+    }
+
+    private void offerPage(Session session, String page, int ticket) {
+        android.net.Uri uri = android.net.Uri.parse(page);
+        if (!"https".equals(uri.getScheme()) || uri.getHost() == null || uri.getUserInfo() != null
+                || (uri.getPort() != -1 && uri.getPort() != 443) || page.length() > 8192) {
+            status.setText(R.string.offline_no_source);
+            return;
+        }
+        status.setText(R.string.offline_offer_page);
+        cancel.setText(R.string.offline_by_page);
+        cancel.setEnabled(true);
+        cancel.setOnClickListener(v -> {
+            if (sending || ticket != generation) return;
+            if (!samePlayer(session, page)) {
+                cancel.setEnabled(false);
+                status.setText(R.string.offline_changed);
+                return;
+            }
+            beginRequest();
+            send(uri.buildUpon().fragment(null).build().toString(), options());
+        });
+    }
+
+    private int[] options() {
+        return new int[]{HEIGHTS[height], model, depth,
+                SettingsStore.getInstance(context).getDepthPercent(DepthStrength.STANDARD),
+                new CinemaSettings(context).option("pop", 0, -100, 100), mode};
+    }
+
+    private int beginRequest() {
+        panel.removeCallbacks(poll);
+        sending = true;
+        submit.setEnabled(false);
+        cancel.setEnabled(false);
+        configureAction(null);
+        status.setText(R.string.offline_resolving);
+        return ++generation;
     }
 
     private void enqueue() {
@@ -117,35 +162,34 @@ final class CinemaDownloads extends CinemaControls {
         Session session = window.getSession();
         String page = session.getCurrentUri();
         if (session.getWSession() == null || page == null) return;
-        int ticket = ++generation;
-        panel.removeCallbacks(poll);
-        sending = true;
-        submit.setEnabled(false);
-        cancel.setEnabled(false);
-        configureAction(null);
-        status.setText(R.string.offline_resolving);
-        int[] options = {HEIGHTS[height], model, depth,
-                SettingsStore.getInstance(context).getDepthPercent(DepthStrength.STANDARD),
-                new CinemaSettings(context).option("pop", 0, -100, 100), mode};
+        int ticket = beginRequest();
+        int[] options = options();
         session.getWSession().resolveFullscreenVideo(source -> {
-            if (ticket != generation || window == null || !window.canStreamDepth()
-                    || window.getSession() != session || !session.isActive()
-                    || !page.equals(session.getCurrentUri()) || source == null) {
+            boolean current = ticket == generation && samePlayer(session, page);
+            if (!current || source == null) {
                 sending = false;
                 submit.setEnabled(true);
-                status.setText(R.string.offline_no_source);
+                if (!current) {
+                    status.setText(R.string.offline_changed);
+                } else {
+                    offerPage(session, page, ticket);
+                }
                 return;
             }
-            String id = UUID.randomUUID().toString();
-            queue.request("add", id, source, options, reply -> {
-                sending = false;
-                submit.setEnabled(true);
-                if (reply.optString("state").equals("queued")) {
-                    job = id;
-                    prefs.edit().putString("job", job).apply();
-                }
-                update(reply);
-            });
+            send(source, options);
+        });
+    }
+
+    private void send(String source, int[] options) {
+        String id = UUID.randomUUID().toString();
+        queue.request("add", id, source, options, reply -> {
+            sending = false;
+            submit.setEnabled(true);
+            if (reply.optString("state").equals("queued")) {
+                job = id;
+                prefs.edit().putString("job", job).apply();
+            }
+            update(reply);
         });
     }
 

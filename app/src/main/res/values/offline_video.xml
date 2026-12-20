@@ -10,6 +10,9 @@
     <string name="offline_add">Queue on PC</string>
     <string name="offline_cancel">Cancel latest</string>
     <string name="offline_resolving">Finding the video source…</string>
+    <string name="offline_offer_page">No video link. Send the page URL to the PC without cookies? It may select another video.</string>
+    <string name="offline_by_page">Search page</string>
+    <string name="offline_changed">Page or mode changed. Open the video fullscreen and retry.</string>
     <string name="offline_no_source">No supported HTTPS video source in this player.</string>
     <string name="offline_queued">Queued on PC</string>
     <string name="offline_fetch">Downloading on PC</string>

@@ -64,6 +64,7 @@ final class VideoSourceController {
     private void request(SessionImpl session, String action, Consumer<JSONObject> callback) {
         Frames frames = sessions.get(session);
         if (frames == null || frames.ports.isEmpty()) {
+            android.util.Log.w(APP, action + ": no connected document");
             callback.accept(null);
             return;
         }
@@ -77,6 +78,9 @@ final class VideoSourceController {
             return;
         }
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            if (frames.pending.containsKey(request)) {
+                android.util.Log.w(APP, action + ": no eligible fullscreen response");
+            }
             frames.finish(request, null);
         }, 1800);
         for (WebExtension.Port port : new ArrayList<>(frames.ports)) {
