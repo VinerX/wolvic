@@ -7,6 +7,7 @@ import cv2
 import numpy as np
 from depth import Depth
 from refine import Refiner
+import usb_bridge
 
 SIZES = ((392, 224), (518, 294), (686, 392), (896, 504))
 EDGES, STABILIZE, BASE = 1, 2, 4
@@ -70,6 +71,7 @@ def main():
     with socket.socket() as sock:
         sock.bind(('127.0.0.1', PORT))
         sock.listen(1)
+        usb_bridge.watch("wolvic_auto3d", PORT)
         print('Ready on local USB bridge', PORT, flush=True)
         while True:
             conn, _ = sock.accept()

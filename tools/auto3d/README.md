@@ -12,7 +12,7 @@ This prototype adds subtle binocular disparity to ordinary fullscreen videos. It
 ./tools/auto3d/run.ps1 -Python python -Adb adb
 ```
 
-Supply absolute paths if necessary. Use -Serial to choose a headset. Wait for the ready message. Re-run the command after reconnecting USB. Use Ctrl+C in the server console when finished.
+Supply absolute paths if necessary. Use -Serial to choose a headset. Wait for the ready message. While running, each service checks its USB mapping every three seconds and restores it when the same authorized headset reconnects. If a stream ended during sleep, enable Auto 3D again in fullscreen. Use Ctrl+C in the server console when finished.
 
 4. In Wolvic, open the player fullscreen. Open Size and curve and press Enable or choose Subtle (50%), Standard (100%) or Strong (200%). The depth slider adjusts disparity in 5% steps up to 300%. The last strength is saved locally. Moving the slider while disabled only changes the saved setting. Select Disable to return to 2D. Leaving fullscreen also turns off the effect. Switching between flat and curved surfaces requires re-enabling it.
 
@@ -57,7 +57,7 @@ For enhancement also install Spandrel and set WOLVIC_UPSCALE_DIR to the local di
 realesr-animevideov3.pth and RealESRGAN_x2plus.pth. Only pinned weights are loaded. Run
 `./tools/auto3d/offline.ps1 -Python python -Adb adb` after connecting the headset.
 The script pairs the PC with the private files of com.igalia.wolvic.dev and forwards a second
-USB socket to the queue on loopback port 49179. Run it again after reconnecting.
+USB socket to the queue on loopback port 49179. The queue restores its own USB mapping after reconnecting.
 The queue runs independently of the live server and stops at sign-out. Pending source URLs are held in memory. Finished videos and pending Quest transfers survive a queue restart.
 
 Open a regular, non-private fullscreen player, then Size and curve / Download. Select a preset

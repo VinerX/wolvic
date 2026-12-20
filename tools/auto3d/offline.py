@@ -13,6 +13,7 @@ from urllib.parse import urlsplit
 import uuid
 
 from video_library import Library, QUEST, notify_quest
+import usb_bridge
 
 HERE = Path(__file__).resolve().parent
 LOCAL = HERE.parents[1] / 'Quest-Local'
@@ -182,6 +183,7 @@ def main():
         raise ValueError('Run the pairing script')
     with socketserver.ThreadingTCPServer(('127.0.0.1', PORT), Handler) as server:
         server.key = key
+        usb_bridge.watch("wolvic_offline", PORT)
         server.jobs = Jobs(VIDEOS)
         threading.Thread(target=server.jobs.run, daemon=True).start()
         threading.Thread(target=server.jobs.transfers, daemon=True).start()

@@ -10,6 +10,11 @@ if ($Serial) { $device = @('-s', $Serial) }
 try {
     & $Adb @device get-state
     if ($LASTEXITCODE) { throw 'Connect the Quest and allow USB debugging.' }
+    if (!$Serial) {
+        $Serial = (& $Adb get-serialno).Trim()
+        if ($LASTEXITCODE -or !$Serial) { throw 'Quest serial unavailable.' }
+        $device = @('-s', $Serial)
+    }
     & $Adb @device reverse localabstract:wolvic_auto3d tcp:49178
     if ($LASTEXITCODE) { throw 'USB bridge unavailable.' }
     $client = [System.Net.Sockets.TcpClient]::new()
@@ -34,6 +39,8 @@ try {
         $client.Dispose()
     }
     try {
+        $env:WOLVIC_ADB = (Get-Command $Adb).Source
+        $env:WOLVIC_SERIAL = $Serial
         $env:HF_HUB_OFFLINE = '1'
         & $Python -u -c "import sys,runpy;sys.path.insert(0,'tools/auto3d');runpy.run_path('tools/auto3d/server.py',run_name='__main__')"
         if ($LASTEXITCODE) { throw 'Depth server exited.' }
