@@ -15,7 +15,7 @@ import java.util.function.IntConsumer;
 final class CinemaPanelWidget extends UIWidget {
     private final VRBrowserActivity activity;
     private final SettingsStore settings;
-    private final SeekBar scale, arc;
+    private final SeekBar scale, arc, depth;
     private WindowWidget window;
     private AutoDepthWidget stereo;
     private final Runnable reportError;
@@ -39,9 +39,16 @@ final class CinemaPanelWidget extends UIWidget {
             preset(R.id.cinema_arc_buttons, angle == 0 ? context.getString(R.string.cinema_flat)
                     : angle + "°", () -> setArc(angle));
         }
-        findViewById(R.id.depth_off).setOnClickListener(v -> chooseDepth(0));
-        findViewById(R.id.depth_soft).setOnClickListener(v -> chooseDepth(.006f));
-        findViewById(R.id.depth_normal).setOnClickListener(v -> chooseDepth(.012f));
+        depth = findViewById(R.id.depth_slider);
+        configure(depth, DepthStrength.MAX_PROGRESS, progress -> setDepth(DepthStrength.percent(progress)));
+        depth.setProgress(DepthStrength.progress(settings.getDepthPercent(DepthStrength.STANDARD)));
+        findViewById(R.id.depth_toggle).setOnClickListener(v -> {
+            if (stereo == null) enableStereo();
+            else stopStereo();
+        });
+        findViewById(R.id.depth_soft).setOnClickListener(v -> chooseDepth(DepthStrength.SUBTLE));
+        findViewById(R.id.depth_normal).setOnClickListener(v -> chooseDepth(DepthStrength.STANDARD));
+        findViewById(R.id.depth_strong).setOnClickListener(v -> chooseDepth(DepthStrength.STRONG));
         findViewById(R.id.cinema_help).setOnClickListener(v ->
                 showGuide(findViewById(R.id.cinema_guide).getVisibility() != VISIBLE));
         findViewById(R.id.cinema_done).setOnClickListener(v -> onDismiss());
@@ -52,6 +59,7 @@ final class CinemaPanelWidget extends UIWidget {
         });
         findViewById(R.id.cinema_reset).setOnClickListener(v -> {
             stopStereo();
+            setDepth(DepthStrength.STANDARD);
             setScale(1);
             setArc(0);
         });
@@ -86,7 +94,7 @@ final class CinemaPanelWidget extends UIWidget {
     @Override
     protected void initializeWidgetPlacement(WidgetPlacement p) {
         p.width = 640;
-        p.height = 534;
+        p.height = 578;
         p.visible = false;
         p.cylinder = false;
         p.layerPriority = 1;
@@ -146,24 +154,32 @@ final class CinemaPanelWidget extends UIWidget {
     }
 
     private void updateDepthLabel() {
-        int state = stereo == null ? R.string.depth_off :
-                stereo.strength < .01f ? R.string.depth_soft : R.string.depth_normal;
-        ((TextView) findViewById(R.id.depth_status)).setText(
-                activity.getString(R.string.depth_status, activity.getString(state)));
+        int percent = DepthStrength.percent(depth.getProgress());
+        ((TextView) findViewById(R.id.depth_status)).setText(activity.getString(
+                R.string.depth_status, percent, activity.getString(stereo == null ? R.string.depth_off : R.string.depth_on)));
+        ((Button) findViewById(R.id.depth_toggle)).setText(stereo == null ? R.string.depth_enable : R.string.depth_disable);
     }
 
-    private void chooseDepth(float amount) {
-        if (amount == 0) stopStereo();
-        else if (stereo != null) stereo.strength = amount;
-        else {
-            stereo = new AutoDepthWidget(window, amount, () -> {
-                stopStereo();
-                reportError.run();
-            });
-            stereo.start();
-        }
+    private void setDepth(int percent) {
+        depth.setProgress(DepthStrength.progress(percent));
+        if (stereo != null) stereo.strength = DepthStrength.shift(percent);
+        settings.setDepthPercent(percent);
         updateDepthLabel();
-        onDismiss();
+    }
+
+    private void chooseDepth(int percent) {
+        setDepth(percent);
+        if (stereo == null) enableStereo();
+    }
+
+    private void enableStereo() {
+        float shift = DepthStrength.shift(DepthStrength.percent(depth.getProgress()));
+        stereo = new AutoDepthWidget(window, shift, () -> {
+            stopStereo();
+            reportError.run();
+        });
+        stereo.start();
+        updateDepthLabel();
     }
 
     void stopStereo() {

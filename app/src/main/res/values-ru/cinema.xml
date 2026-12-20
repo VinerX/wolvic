@@ -10,10 +10,14 @@
     <string name="cinema_reset">Сброс</string>
     <string name="cinema_done">Готово</string>
     <string name="cinema_frame">Рамка вручную</string>
-    <string name="cinema_guide">Auto 3D доступен в полноэкранном видео. Запусти сервер на ПК, подключи USB и выбери «Мягко». Выход из полного экрана отключит 3D.\n\nВыбери размер или потяни ползунок. При 180° экран образует полукруг. Ручная подгонка рамки сбрасывает масштаб.\n\nПравый хват + правый стик   ↔ размер   ↕ дистанция\nЛевый хват + левый стик   ↔ поворот   ↕ наклон\nЛевый хват + правый стик   ↔ крен\nОба хвата на 1 секунду сбросят масштаб, дистанцию и поворот.</string>
+    <string name="cinema_guide" formatted="false">В полном экране запусти сервер на ПК и подключи USB. Нажми «Включить» или выбери режим. Ползунок меняет глубину сразу. Обычно — 100%, максимум — 300%. При выходе 3D отключится.\n\nВыбери размер или потяни ползунок. При 180° экран образует полукруг. Ручная подгонка рамки сбрасывает масштаб.\n\nПравый хват + правый стик   ↔ размер   ↕ дистанция\nЛевый хват + левый стик   ↔ поворот   ↕ наклон\nЛевый хват + правый стик   ↔ крен\nОба хвата на 1 секунду сбросят масштаб, дистанцию и поворот.</string>
     <string name="depth_off">Выкл.</string>
     <string name="depth_soft">Мягко</string>
     <string name="depth_normal">Обычно</string>
-    <string name="depth_status">Auto 3D · %1$s · передача кадров на ПК по USB</string>
+    <string name="depth_on">Вкл.</string>
+    <string name="depth_enable">Включить</string>
+    <string name="depth_disable">Выключить</string>
+    <string name="depth_strong">Сильнее</string>
+    <string name="depth_status">Auto 3D · Глубина %1$d%% · %2$s · кадры на ПК по USB</string>
     <string name="depth_failed">Auto 3D отключён. Проверь сервер, USB и полноэкранный режим.</string>
 </resources>

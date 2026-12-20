@@ -38,12 +38,15 @@
     </LinearLayout>
 
     <LinearLayout android:id="@+id/depth_options" android:layout_width="match_parent"
-        android:layout_height="94dp" android:orientation="vertical">
-        <TextView android:id="@+id/depth_status" style="@style/CinemaLabel"/>
+        android:layout_height="138dp" android:orientation="vertical">
+        <TextView android:id="@+id/depth_status" style="@style/CinemaLabel" android:labelFor="@id/depth_slider"/>
+        <SeekBar android:id="@+id/depth_slider" android:layout_width="match_parent"
+            android:layout_height="44dp" android:progressTint="#70D9FF" android:thumbTint="#70D9FF"/>
         <LinearLayout android:layout_width="match_parent" android:layout_height="52dp">
-            <Button android:id="@+id/depth_off" style="@style/CinemaButton" android:text="@string/depth_off"/>
+            <Button android:id="@+id/depth_toggle" style="@style/CinemaButton" android:text="@string/depth_enable"/>
             <Button android:id="@+id/depth_soft" style="@style/CinemaButton" android:text="@string/depth_soft"/>
             <Button android:id="@+id/depth_normal" style="@style/CinemaButton" android:text="@string/depth_normal"/>
+            <Button android:id="@+id/depth_strong" style="@style/CinemaButton" android:text="@string/depth_strong"/>
         </LinearLayout>
     </LinearLayout>
 

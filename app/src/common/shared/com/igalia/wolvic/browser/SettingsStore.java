@@ -799,6 +799,14 @@ public class SettingsStore {
         editor.apply();
     }
 
+    public int getDepthPercent(int defaultPercent) {
+        return mPrefs.getInt("cinema_depth_percent", defaultPercent);
+    }
+
+    public void setDepthPercent(int percent) {
+        mPrefs.edit().putInt("cinema_depth_percent", percent).apply();
+    }
+
     public int getCinemaArc() {
         return mPrefs.getInt("cinema_arc_degrees", 0);
     }

@@ -14,7 +14,7 @@ This prototype adds subtle binocular disparity to ordinary fullscreen videos. It
 
 Supply absolute paths if necessary. Use -Serial to choose a headset. Wait for the ready message. Re-run the command after reconnecting USB. Use Ctrl+C in the server console when finished.
 
-4. In Wolvic, open the player fullscreen. Select Size and curve and then Subtle or Standard. Select Off to return to 2D. Leaving fullscreen also turns off the effect. Switching between flat and curved surfaces requires re-enabling it.
+4. In Wolvic, open the player fullscreen. Open Size and curve and press Enable or choose Subtle (50%), Standard (100%) or Strong (200%). The depth slider adjusts disparity in 5% steps up to 300%. The last strength is saved locally. Moving the slider while disabled only changes the saved setting. Select Disable to return to 2D. Leaving fullscreen also turns off the effect. Switching between flat and curved surfaces requires re-enabling it.
 
 ## Data flow and limits
 
