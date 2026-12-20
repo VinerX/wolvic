@@ -17,12 +17,15 @@ final class CinemaPanelWidget extends UIWidget {
     private final SettingsStore settings;
     private final SeekBar scale, arc;
     private WindowWidget window;
+    private AutoDepthWidget stereo;
+    private final Runnable reportError;
     private int revision;
     private boolean dragging;
 
-    CinemaPanelWidget(VRBrowserActivity context, Runnable manualResize) {
+    CinemaPanelWidget(VRBrowserActivity context, Runnable manualResize, Runnable onError) {
         super(context);
         activity = context;
+        reportError = onError;
         settings = SettingsStore.getInstance(context);
         inflate(context, R.layout.cinema_panel, this);
         scale = findViewById(R.id.cinema_scale_slider);
@@ -36,14 +39,19 @@ final class CinemaPanelWidget extends UIWidget {
             preset(R.id.cinema_arc_buttons, angle == 0 ? context.getString(R.string.cinema_flat)
                     : angle + "°", () -> setArc(angle));
         }
+        findViewById(R.id.depth_off).setOnClickListener(v -> chooseDepth(0));
+        findViewById(R.id.depth_soft).setOnClickListener(v -> chooseDepth(.006f));
+        findViewById(R.id.depth_normal).setOnClickListener(v -> chooseDepth(.012f));
         findViewById(R.id.cinema_help).setOnClickListener(v ->
                 showGuide(findViewById(R.id.cinema_guide).getVisibility() != VISIBLE));
         findViewById(R.id.cinema_done).setOnClickListener(v -> onDismiss());
         findViewById(R.id.cinema_frame).setOnClickListener(v -> {
             onDismiss();
+            stopStereo();
             manualResize.run();
         });
         findViewById(R.id.cinema_reset).setOnClickListener(v -> {
+            stopStereo();
             setScale(1);
             setArc(0);
         });
@@ -70,6 +78,7 @@ final class CinemaPanelWidget extends UIWidget {
 
     private void showGuide(boolean guide) {
         findViewById(R.id.cinema_guide).setVisibility(guide ? VISIBLE : GONE);
+        findViewById(R.id.depth_options).setVisibility(!guide && window.canStreamDepth() ? VISIBLE : GONE);
         findViewById(R.id.cinema_controls).setVisibility(guide ? GONE : VISIBLE);
         ((Button) findViewById(R.id.cinema_help)).setText(guide ? R.string.cinema_back : R.string.cinema_help);
     }
@@ -77,7 +86,7 @@ final class CinemaPanelWidget extends UIWidget {
     @Override
     protected void initializeWidgetPlacement(WidgetPlacement p) {
         p.width = 640;
-        p.height = 440;
+        p.height = 534;
         p.visible = false;
         p.cylinder = false;
         p.layerPriority = 1;
@@ -86,6 +95,7 @@ final class CinemaPanelWidget extends UIWidget {
     void open(WindowWidget target) {
         if (isVisible()) return;
         window = target;
+        updateDepthLabel();
         mWidgetPlacement.parentHandle = target.getHandle();
         float distance = -WidgetPlacement.getWindowWorldZ(activity);
         mWidgetPlacement.worldWidth = distance * .64f;
@@ -135,7 +145,36 @@ final class CinemaPanelWidget extends UIWidget {
         else label.setText(activity.getString(R.string.cinema_arc, degrees));
     }
 
+    private void updateDepthLabel() {
+        int state = stereo == null ? R.string.depth_off :
+                stereo.strength < .01f ? R.string.depth_soft : R.string.depth_normal;
+        ((TextView) findViewById(R.id.depth_status)).setText(
+                activity.getString(R.string.depth_status, activity.getString(state)));
+    }
+
+    private void chooseDepth(float amount) {
+        if (amount == 0) stopStereo();
+        else if (stereo != null) stereo.strength = amount;
+        else {
+            stereo = new AutoDepthWidget(window, amount, () -> {
+                stopStereo();
+                reportError.run();
+            });
+            stereo.start();
+        }
+        updateDepthLabel();
+        onDismiss();
+    }
+
+    void stopStereo() {
+        if (stereo == null) return;
+        stereo.stop();
+        stereo = null;
+        updateDepthLabel();
+    }
+
     private void setArc(int degrees) {
+        if ((degrees > 0) != settings.isCurvedModeEnabled()) stopStereo();
         boolean enabled = degrees > 0;
         if (enabled) settings.setCinemaArc(degrees);
         if (enabled != settings.isCurvedModeEnabled()) {

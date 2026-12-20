@@ -643,6 +643,12 @@ public class Session implements WContentBlocking.Delegate, WSession.NavigationDe
         mSessionChangeListeners.forEach(listener -> listener.onSessionClosed(this));
     }
 
+    @Nullable
+    public WResult<Bitmap> captureVideoFrame(int width) {
+        if (!isActive() || isPrivateMode() || mState.mDisplay == null) return null;
+        return mState.mDisplay.capturePixelsWithAspectPreservingSize(width);
+    }
+
     public void captureBitmap() {
         if (mState.mDisplay == null || !mFirstContentfulPaint) {
             return;

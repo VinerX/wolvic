@@ -35,6 +35,7 @@ struct WidgetPlacement {
   float density;
   float worldWidth;
   bool cinemaScreen = false;
+  bool stereoOverlay = false;
   bool visible;
   int scene;
   bool showPointer;

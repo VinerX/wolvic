@@ -10,5 +10,10 @@
     <string name="cinema_reset">Reset</string>
     <string name="cinema_done">Done</string>
     <string name="cinema_frame">Manual resize</string>
-    <string name="cinema_guide">Choose a size or drag the slider. At 180° the screen forms a semicircle. Manual resize resets zoom.\n\nRight grip + right stick   ↔ size   ↕ distance\nLeft grip + left stick   ↔ turn   ↕ tilt\nLeft grip + right stick   ↔ roll\nHold both grips for 1 second to reset zoom, distance and rotation.</string>
+    <string name="cinema_guide">For Auto 3D, open a fullscreen video, start the PC server and connect USB. Choose Subtle. Exiting fullscreen stops 3D.\n\nChoose a size or drag the slider. At 180° the screen forms a semicircle. Manual resize resets zoom.\n\nRight grip + right stick   ↔ size   ↕ distance\nLeft grip + left stick   ↔ turn   ↕ tilt\nLeft grip + right stick   ↔ roll\nHold both grips for 1 second to reset zoom, distance and rotation.</string>
+    <string name="depth_off">Off</string>
+    <string name="depth_soft">Subtle</string>
+    <string name="depth_normal">Standard</string>
+    <string name="depth_status">Auto 3D · %1$s · send video frames to PC via USB</string>
+    <string name="depth_failed">Auto 3D stopped. Check the USB server and use a standard fullscreen video.</string>
 </resources>

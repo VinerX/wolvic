@@ -1110,6 +1110,11 @@ public class WindowWidget extends UIWidget implements SessionChangeListener,
         }
     }
 
+    public boolean canStreamDepth() {
+        return mSession != null && isFullScreen() && mSession.isInFullScreen() && !mSession.isPrivateMode()
+                && !mViewModel.getIsDrmUsed().getValue().get();
+    }
+
     public boolean isFullScreen() {
         return mViewModel.getIsFullscreen().getValue().get();
     }

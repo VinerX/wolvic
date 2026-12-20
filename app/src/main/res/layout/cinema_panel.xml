@@ -16,7 +16,7 @@
 
     <TextView android:id="@+id/cinema_guide" android:layout_width="match_parent"
         android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical"
-        android:text="@string/cinema_guide" android:textSize="17sp" android:textColor="#EFF5FF"
+        android:text="@string/cinema_guide" android:textSize="16sp" android:textColor="#EFF5FF"
         android:lineSpacingExtra="4dp" android:visibility="gone"/>
 
     <LinearLayout android:id="@+id/cinema_controls" android:layout_width="match_parent"
@@ -35,6 +35,16 @@
         <LinearLayout android:id="@+id/cinema_arc_buttons" android:layout_width="match_parent"
             android:layout_height="52dp"/>
 
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/depth_options" android:layout_width="match_parent"
+        android:layout_height="94dp" android:orientation="vertical">
+        <TextView android:id="@+id/depth_status" style="@style/CinemaLabel"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="52dp">
+            <Button android:id="@+id/depth_off" style="@style/CinemaButton" android:text="@string/depth_off"/>
+            <Button android:id="@+id/depth_soft" style="@style/CinemaButton" android:text="@string/depth_soft"/>
+            <Button android:id="@+id/depth_normal" style="@style/CinemaButton" android:text="@string/depth_normal"/>
+        </LinearLayout>
     </LinearLayout>
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="54dp">

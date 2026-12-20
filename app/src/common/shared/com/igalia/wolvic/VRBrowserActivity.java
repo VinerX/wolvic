@@ -650,7 +650,8 @@ public class VRBrowserActivity extends PlatformActivity implements WidgetManager
 
         mWindows.onPause();
 
-        for (Widget widget: mWidgets.values()) {
+        // Pausing a fullscreen window may remove its overlays.
+        for (Widget widget: new ArrayList<>(mWidgets.values())) {
             widget.onPause();
         }
         // Reset so the dialog will show again on resume.

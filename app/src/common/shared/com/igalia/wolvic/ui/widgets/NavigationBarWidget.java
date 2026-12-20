@@ -96,6 +96,7 @@ public class NavigationBarWidget extends UIWidget implements WSession.Navigation
     private static final int BOOKMARK_ADDED_NOTIFICATION_ID = 2;
     private static final int POPUP_NOTIFICATION_ID = 3;
     private static final int WEB_APP_ADDED_NOTIFICATION_ID = 4;
+    private static final int DEPTH_NOTIFICATION_ID = 5;
 
     public interface NavigationListener {
         void onBack();
@@ -825,7 +826,8 @@ public class NavigationBarWidget extends UIWidget implements WSession.Navigation
             hideAllNotifications();
             closeFloatingMenus();
             if (mCinemaPanel == null) {
-                mCinemaPanel = new CinemaPanelWidget((VRBrowserActivity) getContext(), this::enterManualResize);
+                mCinemaPanel = new CinemaPanelWidget((VRBrowserActivity) getContext(), this::enterManualResize,
+                        () -> showNotification(DEPTH_NOTIFICATION_ID, NotificationManager.Notification.BOTTOM, R.string.depth_failed));
             }
             mCinemaPanel.open(mAttachedWindow);
             return;
@@ -834,6 +836,7 @@ public class NavigationBarWidget extends UIWidget implements WSession.Navigation
     }
 
     private void closeCinemaPanel() {
+        if (mCinemaPanel != null) mCinemaPanel.stopStereo();
         if (mCinemaPanel != null && mCinemaPanel.isVisible()) mCinemaPanel.hide(REMOVE_WIDGET);
     }
 
@@ -931,6 +934,7 @@ public class NavigationBarWidget extends UIWidget implements WSession.Navigation
             return;
         }
 
+        closeCinemaPanel();
         // Remember the cylinder density before we enter VR video
         mSavedCylinderDensity = mWidgetManager.getCylinderDensity();
         // Disable curved display temporary

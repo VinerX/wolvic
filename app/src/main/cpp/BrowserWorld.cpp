@@ -553,6 +553,7 @@ BrowserWorld::State::UpdateControllers(bool& aRelayoutWidgets) {
       }
     } else if (controllers->IsVisible()){
       for (const WidgetPtr& widget: widgets) {
+        if (widget->GetPlacement()->stereoOverlay) continue;
         if (controller.focused) {
           if (isResizing && resizingWidget != widget) {
             // Don't interact with other widgets when resizing gesture is active.
@@ -1584,12 +1585,19 @@ BrowserWorld::UpdateWidget(int32_t aHandle, const WidgetPlacementPtr& aPlacement
   float worldWidth = 0.0f, worldHeight = 0.0f;
   widget->GetWorldSize(worldWidth, worldHeight);
 
+  if (aPlacement->stereoOverlay) widget->SetTextureAspectMode(Widget::TextureAspectMode::HalfWidth);
   float newWorldWidth = aPlacement->GetWorldWidth() * m.CinemaScale(aPlacement);
 
   if (newWorldWidth != worldWidth || oldWidth != aPlacement->width || oldHeight != aPlacement->height) {
     widget->SetWorldWidth(newWorldWidth);
   }
 
+  if (aPlacement->stereoOverlay && widget->GetLayer()) {
+    auto layer = widget->GetLayer();
+    layer->SetTextureRect(device::Eye::Left, device::EyeRect(0, 0, .5f, 1));
+    layer->SetTextureRect(device::Eye::Right, device::EyeRect(.5f, 0, .5f, 1));
+    layer->SetUseSameLayerForBothEyes(false);
+  }
   widget->SetBorderColor(vrb::Color(aPlacement->borderColor));
   widget->SetProxifyLayer(aPlacement->proxifyLayer);
   LayoutWidget(aHandle);
