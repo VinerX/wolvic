@@ -10,12 +10,17 @@ import com.igalia.wolvic.R;
 import com.igalia.wolvic.VRBrowserActivity;
 import com.igalia.wolvic.browser.SettingsStore;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.function.IntConsumer;
 
 final class CinemaPanelWidget extends UIWidget {
     private final VRBrowserActivity activity;
     private final SettingsStore settings;
     private final SeekBar scale, arc, depth;
+    private final Map<Integer, Button> scalePresets = new HashMap<>();
+    private final Map<Integer, Button> arcPresets = new HashMap<>();
+    private final Map<Integer, Button> depthPresets = new HashMap<>();
     private WindowWidget window;
     private AutoDepthWidget stereo;
     private final Runnable reportError;
@@ -33,11 +38,11 @@ final class CinemaPanelWidget extends UIWidget {
         configure(scale, 55, i -> setScale((i + 5) / 10f));
         configure(arc, 36, i -> setArc(i * 5));
         for (int factor : new int[]{1, 2, 3, 4, 5, 6}) {
-            preset(R.id.cinema_scale_buttons, "×" + factor, () -> setScale(factor));
+            scalePresets.put(factor * 10, preset(R.id.cinema_scale_buttons, "×" + factor, () -> setScale(factor)));
         }
         for (int angle : new int[]{0, 60, 90, 120, 150, 180}) {
-            preset(R.id.cinema_arc_buttons, angle == 0 ? context.getString(R.string.cinema_flat)
-                    : angle + "°", () -> setArc(angle));
+            arcPresets.put(angle, preset(R.id.cinema_arc_buttons, angle == 0 ? context.getString(R.string.cinema_flat)
+                    : angle + "°", () -> setArc(angle)));
         }
         depth = findViewById(R.id.depth_slider);
         configure(depth, DepthStrength.MAX_PROGRESS, progress -> setDepth(DepthStrength.percent(progress)));
@@ -46,9 +51,9 @@ final class CinemaPanelWidget extends UIWidget {
             if (stereo == null) enableStereo();
             else stopStereo();
         });
-        findViewById(R.id.depth_soft).setOnClickListener(v -> chooseDepth(DepthStrength.SUBTLE));
-        findViewById(R.id.depth_normal).setOnClickListener(v -> chooseDepth(DepthStrength.STANDARD));
-        findViewById(R.id.depth_strong).setOnClickListener(v -> chooseDepth(DepthStrength.STRONG));
+        depthPreset(R.id.depth_soft, DepthStrength.SUBTLE);
+        depthPreset(R.id.depth_normal, DepthStrength.STANDARD);
+        depthPreset(R.id.depth_strong, DepthStrength.STRONG);
         findViewById(R.id.cinema_help).setOnClickListener(v ->
                 showGuide(findViewById(R.id.cinema_guide).getVisibility() != VISIBLE));
         findViewById(R.id.cinema_done).setOnClickListener(v -> onDismiss());
@@ -76,12 +81,23 @@ final class CinemaPanelWidget extends UIWidget {
         });
     }
 
-    private void preset(int row, String label, Runnable apply) {
+    private Button preset(int row, String label, Runnable apply) {
         LinearLayout parent = findViewById(row);
         Button button = (Button) activity.getLayoutInflater().inflate(R.layout.cinema_preset, parent, false);
         button.setText(label);
         button.setOnClickListener(v -> apply.run());
         parent.addView(button);
+        return button;
+    }
+
+    private void depthPreset(int id, int percent) {
+        Button button = findViewById(id);
+        button.setOnClickListener(v -> chooseDepth(percent));
+        depthPresets.put(percent, button);
+    }
+
+    private static void highlight(Map<Integer, Button> presets, int value) {
+        presets.forEach((key, button) -> button.setSelected(key == value));
     }
 
     private void showGuide(boolean guide) {
@@ -135,7 +151,9 @@ final class CinemaPanelWidget extends UIWidget {
     }
 
     private void displayScale(float value) {
-        scale.setProgress(Math.round(value * 10) - 5);
+        int tenths = Math.round(value * 10);
+        scale.setProgress(tenths - 5);
+        highlight(scalePresets, tenths);
         ((TextView) findViewById(R.id.cinema_scale_label)).setText(activity.getString(R.string.cinema_scale, value));
     }
 
@@ -146,6 +164,8 @@ final class CinemaPanelWidget extends UIWidget {
     }
 
     private void displayArc(boolean enabled, int degrees) {
+        // Automatic curvature has no fixed angle preset.
+        highlight(arcPresets, enabled && degrees == 0 ? -1 : enabled ? degrees : 0);
         arc.setProgress(enabled ? degrees / 5 : 0);
         TextView label = findViewById(R.id.cinema_arc_label);
         if (!enabled) label.setText(R.string.cinema_flat_label);
@@ -157,7 +177,10 @@ final class CinemaPanelWidget extends UIWidget {
         int percent = DepthStrength.percent(depth.getProgress());
         ((TextView) findViewById(R.id.depth_status)).setText(activity.getString(
                 R.string.depth_status, percent, activity.getString(stereo == null ? R.string.depth_off : R.string.depth_on)));
-        ((Button) findViewById(R.id.depth_toggle)).setText(stereo == null ? R.string.depth_enable : R.string.depth_disable);
+        Button toggle = findViewById(R.id.depth_toggle);
+        toggle.setText(stereo == null ? R.string.depth_enable : R.string.depth_disable);
+        toggle.setSelected(stereo != null);
+        highlight(depthPresets, stereo == null ? -1 : percent);
     }
 
     private void setDepth(int percent) {
