@@ -14,7 +14,7 @@ This prototype adds subtle binocular disparity to ordinary fullscreen videos. It
 
 Supply absolute paths if necessary. Use -Serial to choose a headset. Wait for the ready message. While running, each service checks its USB mapping every three seconds and restores it when the same authorized headset reconnects. If a stream ended during sleep, enable Auto 3D again in fullscreen. Use Ctrl+C in the server console when finished.
 
-4. In Wolvic, open the player fullscreen. Open Size and curve and press Enable or choose Subtle (50%), Standard (100%) or Strong (200%). The depth slider adjusts disparity in 5% steps up to 300%. The last strength is saved locally. Moving the slider while disabled only changes the saved setting. Select Disable to return to 2D. Leaving fullscreen also turns off the effect. Switching between flat and curved surfaces requires re-enabling it.
+4. In Wolvic, open the player fullscreen. Open Size and curve and press Enable or choose Subtle (50%), Standard (100%) or Strong (200%). The depth slider adjusts disparity in 5% steps up to 600%. The last strength is saved locally. Moving the slider while disabled only changes the saved setting. Select Disable to return to 2D. Leaving fullscreen also turns off the effect. Switching between flat and curved surfaces requires re-enabling it.
 
 ## Quality panel
 
@@ -62,7 +62,7 @@ The queue runs independently of the live server and stops at sign-out. Pending s
 
 Open a regular, non-private fullscreen player, then Size and curve / Download. Select a preset
 or change output height, enhancement and SBS model independently. Queue on PC sends a link only
-after confirmation. The renderer uses the saved Auto 3D strength and pop-out at that instant.
+after confirmation. The renderer uses the saved Auto 3D strength, foreground boost and pop-out at that instant.
 Original saves the available stream without enhancement. Output height is limited to 2160
 and width to 3840 per eye. SBS is full width, left eye first. Rendered MKV files keep the first
 audio track. Each job gets a directory under Quest-Local/Videos with an original and preset.json.

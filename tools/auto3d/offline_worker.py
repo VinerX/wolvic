@@ -57,6 +57,22 @@ def public_only(event, args):
         raise PermissionError('External downloaders disabled')
 
 
+def failure_code(error):
+    # Never persist raw downloader messages, which can include signed URLs.
+    if type(error).__name__ != 'DownloadError':
+        return 'processing'
+    message = str(error).lower()
+    for code, patterns in (
+        ('access', ('http error 403', 'http error 401', 'sign in', 'login required')),
+        ('expired', ('http error 404', 'http error 410')),
+        ('network', ('timed out', 'getaddrinfo', 'connection reset', 'certificate verify failed')),
+        ('unsupported', ('unsupported url', 'no video formats', 'requested format is not available')),
+    ):
+        if any(pattern in message for pattern in patterns):
+            return code
+    return 'download'
+
+
 def fetch(url, folder, progress):
     import yt_dlp
     from yt_dlp.globals import plugin_dirs
@@ -143,5 +159,5 @@ if __name__ == '__main__':
     except LowSpace:
         progress('space')
     except Exception as error:
+        (folder / '.error').write_text(failure_code(error))
         progress('failed')
-        (folder / '.error').write_text(type(error).__name__)

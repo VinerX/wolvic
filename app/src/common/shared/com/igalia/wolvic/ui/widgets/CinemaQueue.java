@@ -73,7 +73,8 @@ final class CinemaQueue {
                 JSONObject message = new JSONObject().put("action", action).put("id", id).put("url", source);
                 if (options != null) {
                     message.put("height", options[0]).put("up", options[1]).put("depth", options[2])
-                            .put("strength", options[3]).put("pop", options[4]).put("mode", options[5]);
+                            .put("strength", options[3]).put("pop", options[4]).put("mode", options[5])
+                            .put("foreground", options[6]);
                 }
                 result = exchange(message);
             } catch (Exception unavailable) {

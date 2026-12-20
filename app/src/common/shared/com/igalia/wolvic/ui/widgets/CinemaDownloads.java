@@ -127,7 +127,7 @@ final class CinemaDownloads extends CinemaControls {
             return;
         }
         status.setText(R.string.offline_offer_page);
-        cancel.setText(R.string.offline_by_page);
+        cancel.setText(R.string.offline_confirm_page);
         cancel.setEnabled(true);
         cancel.setOnClickListener(v -> {
             if (sending || ticket != generation) return;
@@ -141,10 +141,21 @@ final class CinemaDownloads extends CinemaControls {
         });
     }
 
+    private int downloadError(String reason) {
+        switch (reason) {
+            case "access": return R.string.offline_denied;
+            case "expired": return R.string.offline_expired;
+            case "network": return R.string.offline_network;
+            case "unsupported": return R.string.offline_unsupported;
+            default: return R.string.offline_fetch_failed;
+        }
+    }
+
     private int[] options() {
         return new int[]{HEIGHTS[height], model, depth,
                 SettingsStore.getInstance(context).getDepthPercent(DepthStrength.STANDARD),
-                new CinemaSettings(context).option("pop", 0, -100, 100), mode};
+                new CinemaSettings(context).option("pop", 0, -100, 100), mode,
+                new CinemaSettings(context).option("foreground", 0, 0, DepthStrength.MAX_FOREGROUND)};
     }
 
     private int beginRequest() {
@@ -229,6 +240,22 @@ final class CinemaDownloads extends CinemaControls {
         boolean stream = "done".equals(state) && reply.optInt("mode", -1) == 2 && reply.has("size");
         configureAction(stream ? reply : null);
         cancel.setEnabled(stream || (active && !"done".equals(state)));
+        if ("failed".equals(state) && reply.has("reason") && window != null && window.canStreamDepth()) {
+            Session session = window.getSession();
+            String page = session.getCurrentUri();
+            int ticket = generation;
+            status.setText(downloadError(reply.optString("reason")));
+            cancel.setText(R.string.offline_by_page);
+            cancel.setEnabled(true);
+            cancel.setOnClickListener(v -> {
+                if (ticket == generation && samePlayer(session, page)) {
+                    offerPage(session, page, ticket);
+                } else {
+                    cancel.setEnabled(false);
+                    status.setText(R.string.offline_changed);
+                }
+            });
+        }
         if (active && window != null) panel.postDelayed(poll, 1800);
     }
 }

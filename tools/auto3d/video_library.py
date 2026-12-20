@@ -74,6 +74,15 @@ class Library:
             except (ValueError, KeyError, OSError):
                 status = {'state': 'failed'}
         info = dict(status, id=key, name=folder.name, mode=record['mode'])
+        if status['state'] == 'failed':
+            try:
+                code = (folder / '.error').read_text(encoding='ascii').strip()
+                if code == 'DownloadError':
+                    code = 'download'
+                if code in ('access', 'expired', 'network', 'unsupported', 'download'):
+                    info['reason'] = code
+            except (OSError, UnicodeError):
+                pass
         if status['state'] in ('done', 'failed', 'cancelled', 'space'):
             try:
                 path = self.final(key)

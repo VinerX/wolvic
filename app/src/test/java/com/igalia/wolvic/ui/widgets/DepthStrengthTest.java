@@ -20,11 +20,11 @@ public class DepthStrengthTest {
             assertTrue(DepthStrength.shift(value) > previous);
             previous = DepthStrength.shift(value);
         }
-        assertEquals(.036f, previous, 1e-7f);
+        assertEquals(.072f, previous, 1e-7f);
     }
 
     @Test public void invalidPreferencesStayWithinSliderBounds() {
         assertEquals(5, DepthStrength.percent(DepthStrength.progress(-500)));
-        assertEquals(300, DepthStrength.percent(DepthStrength.progress(999)));
+        assertEquals(600, DepthStrength.percent(DepthStrength.progress(999)));
     }
 }

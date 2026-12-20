@@ -17,17 +17,20 @@ final class CinemaQuality extends CinemaControls {
     private final IntConsumer setQuality;
     private final int activeWidth;
     private int index, flags, quality, pop, foreground;
-    private TextView popLabel;
+    private TextView popLabel, strengthLabel;
+    private SeekBar strengthBar;
+    private final IntConsumer setDepth;
     private SeekBar slider;
     private LinearLayout planes;
 
-    CinemaQuality(LinearLayout panel, int activeWidth, Runnable reconnect, Runnable updateProjection, IntConsumer setQuality) {
+    CinemaQuality(LinearLayout panel, int activeWidth, Runnable reconnect, Runnable updateProjection, IntConsumer setQuality, IntConsumer setDepth) {
         super(panel);
         settings = new CinemaSettings(context);
         this.activeWidth = activeWidth;
         this.reconnect = reconnect;
         this.updateProjection = updateProjection;
         this.setQuality = setQuality;
+        this.setDepth = setDepth;
         load();
     }
 
@@ -36,7 +39,7 @@ final class CinemaQuality extends CinemaControls {
         flags = settings.option("filters", DepthProfile.EDGES | DepthProfile.STABILIZE, 0, 7);
         quality = settings.option("quality", 1, 0, 2);
         pop = settings.option("pop", 0, -100, 100);
-        foreground = settings.option("foreground", 0, 0, 100);
+        foreground = settings.option("foreground", 0, 0, DepthStrength.MAX_FOREGROUND);
         panel.removeAllViews();
         label(context.getString(R.string.surface_active, activeWidth));
         String[] widths = new String[SURFACES.length];
@@ -64,6 +67,9 @@ final class CinemaQuality extends CinemaControls {
         toggle(filters, DepthProfile.EDGES, text(R.string.stereo_edges), null);
         toggle(filters, DepthProfile.STABILIZE, text(R.string.stereo_stable), null);
         toggle(filters, DepthProfile.BASE, "Base", "Small");
+        strengthLabel = new TextView(context);
+        strengthBar = projectionSlider(strengthLabel, DepthStrength.MAX_PROGRESS,
+                value -> setDepth.accept(DepthStrength.percent(value)));
         popLabel = new TextView(context);
         slider = projectionSlider(popLabel, 40, value -> setPop(value * 5 - 100));
         planes = choices(new String[]{text(R.string.stereo_behind), text(R.string.stereo_center),
@@ -71,15 +77,17 @@ final class CinemaQuality extends CinemaControls {
         displayPop();
         TextView near = new TextView(context);
         near.setText(context.getString(R.string.stereo_foreground, foreground));
-        projectionSlider(near, 20, value -> {
+        projectionSlider(near, DepthStrength.MAX_FOREGROUND / 5, value -> {
             foreground = value * 5;
             settings.save("foreground", foreground);
             near.setText(context.getString(R.string.stereo_foreground, foreground));
             updateProjection.run();
         }).setProgress(foreground / 5);
-        TextView warning = label(text(R.string.stereo_warning));
-        warning.getLayoutParams().height = dp(34);
-        warning.setTextSize(15);
+    }
+
+    void displayStrength(int percent) {
+        strengthLabel.setText(context.getString(R.string.stereo_strength, percent));
+        strengthBar.setProgress(DepthStrength.progress(percent));
     }
 
     private SeekBar projectionSlider(TextView title, int max, IntConsumer changed) {

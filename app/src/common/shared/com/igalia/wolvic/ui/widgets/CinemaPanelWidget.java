@@ -187,7 +187,7 @@ final class CinemaPanelWidget extends UIWidget {
     @Override
     protected void initializeWidgetPlacement(WidgetPlacement p) {
         p.width = 640;
-        p.height = 626;
+        p.height = 646;
         p.followParentCurvature = false;
         p.visible = false;
         p.cylinder = false;
@@ -210,7 +210,7 @@ final class CinemaPanelWidget extends UIWidget {
                         }
                     }, mode -> {
                         if (stereo != null) stereo.quality = mode;
-                    });
+                    }, this::setDepth);
         }
         updateDepthLabel();
         mWidgetPlacement.parentHandle = target.getHandle();
@@ -294,6 +294,7 @@ final class CinemaPanelWidget extends UIWidget {
         int percent = DepthStrength.percent(depth.getProgress());
         ((TextView) findViewById(R.id.depth_status)).setText(activity.getString(
                 R.string.depth_status, percent, activity.getString(stereo == null ? R.string.depth_off : R.string.depth_on)));
+        if (quality != null) quality.displayStrength(percent);
         Button toggle = findViewById(R.id.depth_toggle);
         toggle.setText(stereo == null ? R.string.depth_enable : R.string.depth_disable);
         toggle.setSelected(stereo != null);

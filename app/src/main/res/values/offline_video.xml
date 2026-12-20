@@ -20,6 +20,12 @@
     <string name="offline_done">Saved to Quest-Local/Videos</string>
     <string name="offline_cancelled">Cancelled · any completed original is kept</string>
     <string name="offline_space">Low disk space · 4 GB reserved</string>
+    <string name="offline_confirm_page">Send page URL</string>
+    <string name="offline_denied">The site denied access from the PC. Login may be required.</string>
+    <string name="offline_expired">Source missing. Refresh the page and retry.</string>
+    <string name="offline_network">PC could not reach the site. Check its connection.</string>
+    <string name="offline_unsupported">No supported video format found.</string>
+    <string name="offline_fetch_failed">Queued, but the PC could not download the stream.</string>
     <string name="offline_failed">Download or processing failed. Check source access and models.</string>
     <string name="offline_busy">Video already queued or queue full.</string>
     <string name="offline_disconnected">Queue unavailable. Check USB and the PC download service.</string>

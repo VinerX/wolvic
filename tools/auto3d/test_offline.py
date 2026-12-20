@@ -43,6 +43,26 @@ class Tests(unittest.TestCase):
             jobs.handle(dict(job, action='cancel'))
             self.assertEqual('cancelled', jobs.process(job['id'], jobs.active[job['id']]))
 
+    def test_download_errors_are_redacted(self):
+        from offline_worker import failure_code
+        from yt_dlp.utils import DownloadError
+        for message, code in [('HTTP Error 403', 'access'), ('HTTP Error 410', 'expired'),
+                              ('timed out', 'network'), ('Unsupported URL', 'unsupported'),
+                              ('other', 'download')]:
+            self.assertEqual(failure_code(DownloadError(message + ' https://example.invalid/secret')), code)
+
+    def test_foreground(self):
+        from offline import options
+        from offline_render import disparity
+        self.assertEqual(options(REQUEST)['foreground'], 0)
+        self.assertEqual(options(dict(REQUEST, strength=600, foreground=500))['foreground'], 500)
+        z = np.arange(1, 6) / 5
+        for strength, gain in [(300, 100), (600, 500)]:
+            pixels = disparity(z, strength, 100, gain) * 3840
+            self.assertTrue(np.all(np.diff(pixels) > 0))
+            np.testing.assert_allclose(pixels[:2], disparity(z[:2], strength, 100, 0) * 3840)
+            self.assertLess(pixels[-1], 3840 * .08)
+
     def test_stereo(self):
         values = np.zeros((16, 200, 3), np.uint8)
         values[:, 100, :] = 255

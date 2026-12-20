@@ -20,6 +20,12 @@
     <string name="offline_done">Готово · Quest-Local/Videos</string>
     <string name="offline_cancelled">Отменено · готовый оригинал сохранится</string>
     <string name="offline_space">Мало места на ПК · оставляем 4 ГБ свободными</string>
+    <string name="offline_confirm_page">Отправить страницу</string>
+    <string name="offline_denied">Сайт отклонил запрос ПК. Возможно, требуется вход.</string>
+    <string name="offline_expired">Источник не найден. Обнови страницу и повтори.</string>
+    <string name="offline_network">ПК не смог связаться с сайтом. Проверь сеть на ПК.</string>
+    <string name="offline_unsupported">Загрузчик не нашёл доступный формат видео.</string>
+    <string name="offline_fetch_failed">Задание принято, но ПК не смог скачать поток.</string>
     <string name="offline_failed">Загрузка или обработка не удалась. Проверь доступ к потоку и модели.</string>
     <string name="offline_busy">Ролик уже в очереди или очередь заполнена.</string>
     <string name="offline_disconnected">Нет связи с очередью. Проверь USB и сервер загрузки на ПК.</string>

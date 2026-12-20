@@ -14,7 +14,11 @@ float offset(float z, float stepX) {
     // Only expand the near half of the depth map. Keep the screen plane independent.
     float nearDepth = max(0., 2. * z - 1.);
     float boosted = z + .5 * foregroundGain * nearDepth * nearDepth;
-    return clamp((boosted - plane) * stepX, -.02, .02);
+    // Keep ordinary disparity linear, then compress the near range without flattening it.
+    float disparity = (boosted - plane) * abs(stepX);
+    float excess = max(0., disparity - .015);
+    float limited = clamp(disparity, -.02, .015) + excess / (1. + excess / .065);
+    return sign(stepX) * limited;
 }
 
 // Search the epipolar line for sources that project back to this output pixel.
@@ -51,7 +55,8 @@ float sourceX(vec2 p, float stepX) {
 void main() {
     vec2 p = vec2(fract(uv.x * 2.), uv.y);
     float eye = uv.x < .5 ? -1. : 1.;
-    float edge = smoothstep(0., .035, min(p.x, 1. - p.x));
-    p.x = sourceX(p, eye * shift * edge);
+    float margin = max(.035, 1.5 * abs(offset(1., shift)));
+    float edge = smoothstep(0., margin, min(p.x, 1. - p.x));
+    p.x = sourceX(p, eye * shift) * edge + p.x * (1. - edge);
     pixel = vec4(textureLod(imageTex, p, 0.).rgb, 1.);
 }

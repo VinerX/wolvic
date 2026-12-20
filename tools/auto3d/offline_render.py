@@ -36,14 +36,22 @@ def combine(paths, output, progress):
     return output
 
 
-def project(rgb, z, strength, pop):
+def disparity(depth, strength, pop, foreground):
+    # Same per-eye projection as cinema_stereo.glsl.
+    near = np.maximum(0, 2 * depth - 1)
+    boosted = depth + .5 * (foreground / 100) * near * near
+    raw = (boosted - (.5 - .004 * pop)) * (.012 * strength / 100)
+    excess = np.maximum(0, raw - .015)
+    return np.clip(raw, -.02, .015) + excess / (1 + excess / .065)
+
+
+def project(rgb, z, strength, pop, foreground=0):
     # Forward projection with a nearest-surface depth buffer. Fill gaps from the farther side.
     h, w = z.shape
     x = np.arange(w, dtype=np.int32)[None, :]
     rows = np.arange(h, dtype=np.int32)[:, None]
-    plane = .5 - .004 * pop
     def shift(depth):
-        return np.clip((depth - plane) * (.012 * strength / 100), -.02, .02) * w
+        return disparity(depth, strength, pop, foreground) * w
 
     delta = shift(z)
     eyes = []
@@ -87,7 +95,7 @@ class Converter:
             rgb = cv2.resize(rgb, self.size, interpolation=cv2.INTER_LANCZOS4)
         if self.depth:
             z = cv2.resize(depth, self.size, interpolation=cv2.INTER_LINEAR).astype(np.float32) / 255
-            return project(rgb, z, self.config['strength'], self.config['pop'])
+            return project(rgb, z, self.config['strength'], self.config['pop'], self.config.get('foreground', 0))
         return rgb
 
 

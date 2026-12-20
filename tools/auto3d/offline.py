@@ -34,8 +34,9 @@ def valid_source(url):
 
 
 def options(request):
+    request = {'foreground': 0, **request}
     limits = {'height': (0, 1080, 1440, 2160), 'up': range(3), 'depth': range(3),
-              'strength': range(5, 301, 5), 'pop': range(-100, 101, 5)}
+              'strength': range(5, 601, 5), 'foreground': range(0, 501, 5), 'pop': range(-100, 101, 5)}
     if any(type(request.get(k)) is not int or request[k] not in allowed
            for k, allowed in limits.items()):
         raise ValueError('invalid options')

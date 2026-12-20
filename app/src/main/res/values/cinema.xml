@@ -16,7 +16,7 @@
     <string name="cinema_reset">Reset</string>
     <string name="cinema_done">Done</string>
     <string name="cinema_frame">Manual resize</string>
-    <string name="cinema_guide" formatted="false">Loop repeats the current fullscreen video. Hold the trigger on the white bar to move the panel. Center panel brings it back.\n\nIn fullscreen, start the PC server and connect USB. Tap Enable or choose a preset. Adjust depth live from 5% to 300%. Standard is 100%. Leaving fullscreen stops 3D.\n\nChoose a size or drag the slider. At 180° the screen forms a semicircle. Manual resize resets zoom.\n\nRight grip + right stick   ↔ size   ↕ distance\nLeft grip + left stick   ↔ turn   ↕ tilt\nLeft grip + right stick   ↔ roll\nHold both grips for 1 second to reset zoom, distance and rotation.</string>
+    <string name="cinema_guide" formatted="false">Loop repeats the current fullscreen video. Hold the trigger on the white bar to move the panel. Center panel brings it back.\n\nIn fullscreen, start the PC server and connect USB. Tap Enable or choose a preset. Adjust depth live from 5% to 600%. Standard is 100%. Leaving fullscreen stops 3D.\n\nChoose a size or drag the slider. At 180° the screen forms a semicircle. Manual resize resets zoom.\n\nRight grip + right stick   ↔ size   ↕ distance\nLeft grip + left stick   ↔ turn   ↕ tilt\nLeft grip + right stick   ↔ roll\nHold both grips for 1 second to reset zoom, distance and rotation.</string>
     <string name="depth_off">Off</string>
     <string name="depth_soft">Subtle</string>
     <string name="depth_normal">Standard</string>
@@ -35,11 +35,12 @@
     <string name="stereo_cinema">Cinema</string>
     <string name="stereo_edges">Edges</string>
     <string name="stereo_stable">Stabilize</string>
+    <string name="stereo_strength">3D strength · %1$d%%</string>
     <string name="stereo_foreground">Foreground · +%1$d%%</string>
     <string name="stereo_pop">Pop-out · %1$+d%%</string>
     <string name="stereo_behind">Behind</string>
     <string name="stereo_center">Neutral</string>
     <string name="stereo_front">Towards me</string>
     <string name="stereo_warning">3840 and Base are experimental. For lower latency try 392, Small and Fast.</string>
-    <string name="quality_guide" formatted="false">Foreground boosts nearby objects in live Auto 3D. Reduce to 0% if you see distortion. Browser width affects all windows after a full app restart. Try 1920 first. Auto restores the browser default.\n\nFor Auto 3D start with 518, Small and Balanced. Cinema checks more possible foreground positions. Edges refines outlines. Stabilize reduces flicker. Tap Small to switch to Base (slower).\n\nTowards me brings more of the scene in front of the screen. Adjust strength on the main panel.\n\nSelecting quality alone does not start transmission. Disable Auto 3D to stop it.</string>
+    <string name="quality_guide" formatted="false">Strength goes to 600%, foreground to +500%. Increase gradually. Reduce if you see double. Browser width affects all windows after a full app restart. Try 1920 first. Auto restores the browser default.\n\nFor Auto 3D start with 518, Small and Balanced. Cinema checks more possible foreground positions. Edges refines outlines. Stabilize reduces flicker. Tap Small to switch to Base (slower).\n\nTowards me brings more of the scene in front of the screen. Adjust strength on the main panel.\n\nSelecting quality alone does not start transmission. Disable Auto 3D to stop it.</string>
 </resources>

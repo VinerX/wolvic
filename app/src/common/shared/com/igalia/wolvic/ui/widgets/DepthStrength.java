@@ -5,7 +5,8 @@ final class DepthStrength {
     static final int STANDARD = 100;
     static final int STRONG = 200;
     static final int STEP = 5;
-    static final int MAX_PERCENT = 300;
+    static final int MAX_PERCENT = 600;
+    static final int MAX_FOREGROUND = 500;
     static final int MAX_PROGRESS = MAX_PERCENT / STEP - 1;
     private static final float STANDARD_SHIFT = .012f;
 
