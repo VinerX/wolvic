@@ -1,0 +1,27 @@
+<resources>
+    <string name="library_videos">Мои видео</string>
+    <string name="library_pc">Только ПК</string>
+    <string name="library_both">ПК + Quest</string>
+    <string name="library_stream">Смотреть с ПК</string>
+    <string name="library_empty">Пока нет видео</string>
+    <string name="library_refresh">Обновить</string>
+    <string name="library_play">С Quest</string>
+    <string name="library_copy">На Quest</string>
+    <string name="library_remove">Удалить…</string>
+    <string name="library_local_remove">С Quest</string>
+    <string name="library_pc_remove">С ПК</string>
+    <string name="library_confirm">Подтвердить</string>
+    <string name="library_cancel">Назад</string>
+    <string name="library_copied">На Quest</string>
+    <string name="library_pending">Ожидает Quest</string>
+    <string name="library_copying">Копируется</string>
+    <string name="library_full">Мало места на Quest</string>
+    <string name="library_retry">Повтор переноса</string>
+    <string name="library_ready">На ПК</string>
+    <string name="library_unavailable">ПК недоступен · файлы Quest</string>
+    <string name="library_no_player">Нет подходящего плеера</string>
+    <string name="library_error">Действие не выполнено</string>
+    <string name="library_remove_pc">Удалить с ПК оригинал и результат?</string>
+    <string name="library_remove_local">Удалить копию с Quest?</string>
+    <string name="library_help">«ПК + Quest» сохраняет результат в Movies/Wolvic. Если шлем отключён, запусти ярлык сервера после подключения. Оригинал остаётся на ПК.\n\n«Только ПК» сохраняет файл на компьютере. «Смотреть с ПК» предлагает воспроизведение без копирования. Для потока и переноса нужен подключённый ПК.\n\nВыбери плеер шлема. Для стереопары укажи горизонтальный режим SBS, если плеер не распознал его сам. Удаление с ПК затрагивает обе версии на ПК, копия на шлеме остаётся.</string>
+</resources>

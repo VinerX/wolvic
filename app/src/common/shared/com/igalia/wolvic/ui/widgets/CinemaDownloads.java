@@ -23,15 +23,17 @@ final class CinemaDownloads extends CinemaControls {
     private final CinemaQueue queue;
     private final LinearLayout templates, heights, models, stereo;
     private final Button submit, cancel;
+    private final java.util.function.Consumer<JSONObject> playStream;
     private final TextView status;
     private WindowWidget window;
-    private int height, model, depth;
+    private int height, model, depth, mode;
     private String job;
     private boolean sending;
     private int generation;
 
-    CinemaDownloads(LinearLayout panel) {
+    CinemaDownloads(LinearLayout panel, java.util.function.Consumer<JSONObject> playStream) {
         super(panel);
+        this.playStream = playStream;
         prefs = context.getSharedPreferences("offline_video", Context.MODE_PRIVATE);
         queue = new CinemaQueue(context);
         job = prefs.getString("job", "");
@@ -47,6 +49,12 @@ final class CinemaDownloads extends CinemaControls {
         label(text(R.string.offline_depth));
         stereo = choices(new String[]{"2D", "3D · Small", "3D · Base"}, -1,
                 i -> { depth = i; save(); });
+        mode = prefs.getInt("mode", 1);
+        choices(new String[]{text(R.string.library_pc), text(R.string.library_both),
+                text(R.string.library_stream)}, mode, i -> {
+            mode = i;
+            prefs.edit().putInt("mode", i).apply();
+        });
         status = label(text(R.string.offline_notice));
         status.setTextSize(15);
         status.getLayoutParams().height = dp(54);
@@ -54,11 +62,23 @@ final class CinemaDownloads extends CinemaControls {
         submit = button(actions, text(R.string.offline_add));
         cancel = button(actions, text(R.string.offline_cancel));
         submit.setOnClickListener(v -> enqueue());
-        cancel.setOnClickListener(v -> query("cancel"));
+        configureAction(null);
         height = prefs.getInt("height", 0);
         model = prefs.getInt("model", 0);
         depth = prefs.getInt("depth", 0);
         save();
+        for (int i = 0; i < panel.getChildCount(); i++) {
+            View child = panel.getChildAt(i);
+            child.getLayoutParams().height = dp(child == status ? 46 : child instanceof TextView ? 26 : 46);
+        }
+    }
+
+    private void configureAction(JSONObject stream) {
+        cancel.setText(stream == null ? R.string.offline_cancel : R.string.library_stream);
+        cancel.setOnClickListener(v -> {
+            if (stream == null) query("cancel");
+            else playStream.accept(stream);
+        });
     }
 
     private void save() {
@@ -102,10 +122,11 @@ final class CinemaDownloads extends CinemaControls {
         sending = true;
         submit.setEnabled(false);
         cancel.setEnabled(false);
+        configureAction(null);
         status.setText(R.string.offline_resolving);
         int[] options = {HEIGHTS[height], model, depth,
                 SettingsStore.getInstance(context).getDepthPercent(DepthStrength.STANDARD),
-                new CinemaSettings(context).option("pop", 0, -100, 100)};
+                new CinemaSettings(context).option("pop", 0, -100, 100), mode};
         session.getWSession().resolveFullscreenVideo(source -> {
             if (ticket != generation || window == null || !window.canStreamDepth()
                     || window.getSession() != session || !session.isActive()
@@ -147,7 +168,10 @@ final class CinemaDownloads extends CinemaControls {
             case "queued": label = R.string.offline_queued; active = true; break;
             case "download": label = R.string.offline_fetch; active = true; break;
             case "render": label = R.string.offline_render; active = true; break;
-            case "done": label = R.string.offline_done; break;
+            case "done":
+                label = CinemaLibrary.transferLabel(reply);
+                active = reply.has("transfer") && !"full".equals(reply.optString("transfer"));
+                break;
             case "cancelled": label = R.string.offline_cancelled; break;
             case "space": label = R.string.offline_space; break;
             case "failed": label = R.string.offline_failed; break;
@@ -158,7 +182,9 @@ final class CinemaDownloads extends CinemaControls {
         int percent = reply.optInt("progress", -1);
         String progress = percent >= 0 ? " · " + percent + "%" : "";
         status.setText(text(label) + progress);
-        cancel.setEnabled(active);
+        boolean stream = "done".equals(state) && reply.optInt("mode", -1) == 2 && reply.has("size");
+        configureAction(stream ? reply : null);
+        cancel.setEnabled(stream || (active && !"done".equals(state)));
         if (active && window != null) panel.postDelayed(poll, 1800);
     }
 }

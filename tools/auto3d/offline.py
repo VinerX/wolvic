@@ -12,6 +12,8 @@ import time
 from urllib.parse import urlsplit
 import uuid
 
+from video_library import Library, QUEST, notify_quest
+
 HERE = Path(__file__).resolve().parent
 LOCAL = HERE.parents[1] / 'Quest-Local'
 VIDEOS = LOCAL / 'Videos'
@@ -45,15 +47,24 @@ class Jobs:
         folder.mkdir(parents=True, exist_ok=True)
         self.lock = threading.Lock()
         self.pending = queue.Queue(maxsize=8)
+        self.library = Library(folder)
         self.jobs = {}
         self.active = {}
 
     def handle(self, request):
         action = request.get('action')
+        if action == 'list':
+            with self.lock:
+                items = [self.library.status(k, self.jobs) for k in reversed(self.library.items)]
+            return dict(state='ok', items=items)
         key = str(uuid.UUID(request['id']))
         with self.lock:
+            if action not in ('status', 'cancel', 'add'):
+                return self.library.command(action, key, self.jobs, self.active)
             previous = self.jobs.get(key)
             if action in ('status', 'cancel'):
+                if action == 'status' and key in self.library.items:
+                    return self.library.status(key, self.jobs)
                 if not previous:
                     return {'state': 'missing'}
                 if action == 'cancel' and key in self.active:
@@ -67,10 +78,28 @@ class Jobs:
                 return {'state': 'busy'}
             if shutil.disk_usage(self.folder).free <= RESERVE:
                 return {'state': 'space'}
-            self.active[key] = dict(url=request['url'], settings=options(request), cancel=threading.Event())
+            mode = request.get('mode', QUEST)
+            if type(mode) is not int or mode not in (0, 1, 2):
+                raise ValueError
+            config = options(request)
+            if key in self.library.items:
+                return dict(state='busy')
+            folder = self.library.create(key, mode)
+            self.active[key] = dict(url=request['url'], settings=config, folder=folder, cancel=threading.Event())
             self.jobs[key] = {'state': 'queued'}
             self.pending.put_nowait(key)
             return self.jobs[key].copy()
+
+    def transfers(self):
+        while True:
+            time.sleep(3)
+            try:
+                with self.lock:
+                    key = self.library.next_copy(self.active)
+                if key:
+                    notify_quest(key)
+            except (OSError, ValueError, subprocess.SubprocessError):
+                continue
 
     def run(self):
         while True:
@@ -91,8 +120,7 @@ class Jobs:
     def process(self, key, job):
         if job['cancel'].is_set():
             return 'cancelled'
-        target = self.folder / (time.strftime('%Y%m%d-%H%M%S-') + key[:8])
-        target.mkdir()
+        target = job['folder']
         (target / 'preset.json').write_text(json.dumps(job['settings'], indent=2))
         command = [sys.executable, '-I', '-u', '-c',
                    "import sys,runpy;sys.path.insert(0,sys.argv[1]);runpy.run_module('offline_worker',run_name='__main__')",
@@ -129,6 +157,19 @@ class Handler(socketserver.StreamRequestHandler):
             request = json.loads(self.rfile.readline(16384))
             if not isinstance(request, dict) or not hmac.compare_digest(self.server.key, request.get('key', '')):
                 return
+            if request.get('action') == 'read':
+                key = str(uuid.UUID(request['id']))
+                offset, size = request['offset'], request['length']
+                if type(offset) is not int or type(size) is not int or offset < 0 or not 0 < size <= 8388608:
+                    return
+                with self.server.jobs.lock:
+                    if key in self.server.jobs.active:
+                        return
+                    file = self.server.jobs.library.final(key).open('rb')
+                with file:
+                    file.seek(offset)
+                    self.wfile.write(file.read(size))
+                return
             result = self.server.jobs.handle(request)
             self.wfile.write(json.dumps(result).encode() + b'\n')
         except (ValueError, TypeError, KeyError, OSError, AttributeError):
@@ -139,10 +180,11 @@ def main():
     key = (LOCAL / 'cinema.key').read_text().strip()
     if len(key) != 64:
         raise ValueError('Run the pairing script')
-    with socketserver.TCPServer(('127.0.0.1', PORT), Handler) as server:
+    with socketserver.ThreadingTCPServer(('127.0.0.1', PORT), Handler) as server:
         server.key = key
         server.jobs = Jobs(VIDEOS)
         threading.Thread(target=server.jobs.run, daemon=True).start()
+        threading.Thread(target=server.jobs.transfers, daemon=True).start()
         print('Offline queue ready', flush=True)
         server.serve_forever()
 

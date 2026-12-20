@@ -22,6 +22,9 @@ $key | & $Adb @device shell "run-as com.igalia.wolvic.dev sh -c 'umask 077; mkdi
 if ($LASTEXITCODE) { throw 'Install Wolvic Dev before pairing offline downloads.' }
 $listener = Get-NetTCPConnection -LocalPort 49179 -LocalAddress 127.0.0.1 -State Listen -ErrorAction SilentlyContinue
 if (!$listener) {
+    $env:WOLVIC_ADB = (Get-Command $Adb).Source
+    if (!$Serial) { $Serial = (& $Adb get-serialno).Trim() }
+    $env:WOLVIC_SERIAL = $Serial
     $argsPy = '-I -u -c "import sys,runpy;sys.path.insert(0,''tools/auto3d'');runpy.run_path(''tools/auto3d/offline.py'',run_name=''__main__'')"'
     $proc = Start-Process -FilePath $Python -ArgumentList $argsPy -WorkingDirectory $root -WindowStyle Hidden -PassThru
     for ($i=0; $i -lt 20; $i++) {

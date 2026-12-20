@@ -58,7 +58,7 @@ realesr-animevideov3.pth and RealESRGAN_x2plus.pth. Only pinned weights are load
 `./tools/auto3d/offline.ps1 -Python python -Adb adb` after connecting the headset.
 The script pairs the PC with the private files of com.igalia.wolvic.dev and forwards a second
 USB socket to the queue on loopback port 49179. Run it again after reconnecting.
-The queue runs independently of the live server and stops at sign-out. Jobs are held in memory.
+The queue runs independently of the live server and stops at sign-out. Pending source URLs are held in memory. Finished videos and pending Quest transfers survive a queue restart.
 
 Open a regular, non-private fullscreen player, then Size and curve / Download. Select a preset
 or change output height, enhancement and SBS model independently. Queue on PC sends a link only
@@ -66,7 +66,7 @@ after confirmation. The renderer uses the saved Auto 3D strength and pop-out at 
 Original saves the available stream without enhancement. Output height is limited to 2160
 and width to 3840 per eye. SBS is full width, left eye first. Rendered MKV files keep the first
 audio track. Each job gets a directory under Quest-Local/Videos with an original and preset.json.
-The most recent job can be cancelled from the headset. Finished originals are retained. The worker
+Active jobs can be cancelled from My videos. Finished originals are retained. The worker
 checks for 4 GiB free space periodically. Processing can compete with live playback for GPU resources.
 
 The built-in extension checks fullscreen documents including iframes. It tries the current HTTPS
@@ -78,3 +78,30 @@ nonstandard players, network restrictions and expired links can prevent download
 Run `node tools/auto3d/test_source.js` for mocked document metadata and
 `python tools/auto3d/test_offline.py` for generated MP4, HLS and DASH fixtures with FFmpeg on PATH.
 Setting WOLVIC_UPSCALE_DIR enables both GPU model combinations in the latter test.
+
+## My videos
+
+On Quest Dev, open Size and curve / My videos. The Download panel remembers the selected destination.
+
+- PC + Quest is the initial default. It keeps both versions on PC and automatically copies the
+  finished result (or the original for an unprocessed job) to Movies/Wolvic via Android MediaStore.
+- PC only leaves the video on the PC. Open My videos to stream or copy it on demand.
+- Stream from PC also offers immediate playback in the download panel once the job finishes.
+  No permanent copy is required on the headset.
+
+The paired PC service only listens on loopback. Use USB or an already paired wireless ADB
+transport. Pass the selected ADB serial to offline.ps1 when starting the service. When disconnected
+the PC retries pending transfers. An interrupted file is discarded and the transfer starts over.
+If less than 1 GiB would remain on Quest, free space and request the transfer again.
+The Quest player selected by the user receives a read grant for that file. Seeking uses ranged
+reads through the USB or wireless ADB bridge. Player and codec support vary. Pick SBS in the
+player for full-width stereo if necessary. Offline copies can play without a running PC.
+
+Deleting on Quest removes the app-owned copy. Deleting on PC removes the original and the
+processed output of that job. Both require confirmation, and each keeps the other device intact.
+Job folders are indexed by generated identifiers and timestamps, without thumbnails or source URLs.
+Pairing files, the library and generated media live under the ignored Quest-Local directory.
+
+Run test_library.py for queue, restart, transfer, deletion and stream tests. CinemaLibraryTest
+accepts instrumentation arguments fixture (job UUID) and sha256 for an already copied synthetic
+file over 1 MiB. The optional removeFixture=true deletes only the matching verified Quest copy.

@@ -19,7 +19,9 @@ final class CinemaPanelWidget extends UIWidget {
     private final SettingsStore settings;
     private final SeekBar scale, arc, depth;
     private CinemaQuality quality;
-    private boolean advanced, downloading;
+    private enum Page { HOME, QUALITY, DOWNLOAD, VIDEOS }
+    private Page page = Page.HOME;
+    private CinemaLibrary library;
     private CinemaDownloads downloads;
     private final Map<Integer, Button> scalePresets = new HashMap<>();
     private final Map<Integer, Button> arcPresets = new HashMap<>();
@@ -57,17 +59,12 @@ final class CinemaPanelWidget extends UIWidget {
         depthPreset(R.id.depth_soft, DepthStrength.SUBTLE);
         depthPreset(R.id.depth_normal, DepthStrength.STANDARD);
         depthPreset(R.id.depth_strong, DepthStrength.STRONG);
-        findViewById(R.id.cinema_quality).setOnClickListener(v -> {
-            downloading = false;
-            advanced = !advanced;
-            showGuide(false);
-        });
-        downloads = new CinemaDownloads(findViewById(R.id.download_controls));
-        findViewById(R.id.cinema_download).setOnClickListener(v -> {
-            advanced = false;
-            downloading = !downloading;
-            showGuide(false);
-        });
+        library = new CinemaLibrary(findViewById(R.id.video_library));
+        downloads = new CinemaDownloads(findViewById(R.id.download_controls), library::playStream);
+        findViewById(R.id.cinema_home).setOnClickListener(v -> navigate(Page.HOME));
+        findViewById(R.id.cinema_quality).setOnClickListener(v -> navigate(Page.QUALITY));
+        findViewById(R.id.cinema_videos).setOnClickListener(v -> navigate(Page.VIDEOS));
+        findViewById(R.id.cinema_download).setOnClickListener(v -> navigate(Page.DOWNLOAD));
         findViewById(R.id.cinema_help).setOnClickListener(v ->
                 showGuide(findViewById(R.id.cinema_guide).getVisibility() != VISIBLE));
         findViewById(R.id.cinema_done).setOnClickListener(v -> onDismiss());
@@ -77,7 +74,11 @@ final class CinemaPanelWidget extends UIWidget {
             manualResize.run();
         });
         findViewById(R.id.cinema_reset).setOnClickListener(v -> {
-            if (downloading) {
+            if (page == Page.VIDEOS) {
+                library.display(true);
+                return;
+            }
+            if (page == Page.DOWNLOAD) {
                 downloads.reset();
                 return;
             }
@@ -119,22 +120,32 @@ final class CinemaPanelWidget extends UIWidget {
         presets.forEach((key, button) -> button.setSelected(key == value));
     }
 
+    private void navigate(Page next) {
+        page = next;
+        showGuide(false);
+    }
+
     private void showGuide(boolean guide) {
+        boolean advanced = page == Page.QUALITY;
+        boolean downloading = page == Page.DOWNLOAD;
+        boolean videos = page == Page.VIDEOS;
+        findViewById(R.id.cinema_home).setSelected(page == Page.HOME);
+        findViewById(R.id.cinema_videos).setSelected(videos);
+        findViewById(R.id.cinema_frame).setVisibility(videos ? GONE : VISIBLE);
+        ((Button) findViewById(R.id.cinema_reset)).setText(videos ? R.string.library_refresh : R.string.cinema_reset);
+        library.display(videos && !guide);
         TextView instructions = findViewById(R.id.cinema_guide);
-        instructions.setText(downloading ? R.string.offline_help : advanced ? R.string.quality_guide : R.string.cinema_guide);
+        instructions.setText(videos ? R.string.library_help : downloading ? R.string.offline_help : advanced ? R.string.quality_guide : R.string.cinema_guide);
         instructions.setVisibility(guide ? VISIBLE : GONE);
         Button options = findViewById(R.id.cinema_quality);
         options.setSelected(advanced);
-        options.setText(advanced ? R.string.cinema_back : R.string.cinema_quality);
-        options.setVisibility(guide ? INVISIBLE : VISIBLE);
         Button download = findViewById(R.id.cinema_download);
         download.setVisibility(window.canStreamDepth() ? VISIBLE : GONE);
         download.setSelected(downloading);
-        download.setText(downloading ? R.string.cinema_back : R.string.offline_title);
         downloads.display(downloading && !guide ? window : null);
         findViewById(R.id.quality_controls).setVisibility(advanced && !guide ? VISIBLE : GONE);
-        findViewById(R.id.depth_options).setVisibility(!guide && !advanced && !downloading && window.canStreamDepth() ? VISIBLE : GONE);
-        findViewById(R.id.cinema_controls).setVisibility(guide || advanced || downloading ? GONE : VISIBLE);
+        findViewById(R.id.depth_options).setVisibility(!guide && page == Page.HOME && window.canStreamDepth() ? VISIBLE : GONE);
+        findViewById(R.id.cinema_controls).setVisibility(guide || page != Page.HOME ? GONE : VISIBLE);
         ((Button) findViewById(R.id.cinema_help)).setText(guide ? R.string.cinema_back : R.string.cinema_help);
     }
 
@@ -150,8 +161,7 @@ final class CinemaPanelWidget extends UIWidget {
     void open(WindowWidget target) {
         if (isVisible()) return;
         window = target;
-        downloading = false;
-        advanced = false;
+        page = Page.HOME;
         if (quality == null) {
             quality = new CinemaQuality(findViewById(R.id.quality_controls),
                     Math.round(settings.getWindowWidth() * target.getPlacement().textureScale),
@@ -177,6 +187,7 @@ final class CinemaPanelWidget extends UIWidget {
         revision++;
         dragging = false;
         downloads.display(null);
+        library.display(false);
         removeCallbacks(poll);
         super.hide(flags);
     }

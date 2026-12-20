@@ -7,14 +7,19 @@
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="52dp"
         android:gravity="center_vertical">
-        <TextView android:layout_width="0dp" android:layout_weight="1"
-            android:layout_height="wrap_content" android:text="@string/cinema_title"
-            android:textSize="24sp" android:textStyle="bold" android:textColor="#FFFFFF"/>
+        <Button android:id="@+id/cinema_home" style="@style/CinemaButton"
+            android:paddingHorizontal="3dp" android:text="@string/cinema_title"/>
         <Button android:id="@+id/cinema_quality" style="@style/CinemaButton"
-            android:layout_width="140dp" android:layout_weight="0" android:text="@string/cinema_quality"/>
+            android:text="@string/cinema_quality"/>
+        <Button android:id="@+id/cinema_videos" style="@style/CinemaButton"
+            android:text="@string/library_videos"/>
         <Button android:id="@+id/cinema_help" style="@style/CinemaButton"
-            android:layout_width="164dp" android:layout_weight="0" android:text="@string/cinema_help"/>
+            android:paddingHorizontal="3dp" android:text="@string/cinema_help"/>
     </LinearLayout>
+
+    <LinearLayout android:id="@+id/video_library" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical"
+        android:visibility="gone" android:gravity="center_vertical"/>
 
     <LinearLayout android:id="@+id/download_controls" android:layout_width="match_parent"
         android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical"

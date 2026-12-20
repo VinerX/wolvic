@@ -6,7 +6,7 @@
     <string name="offline_source">Source</string>
     <string name="offline_up">Enhancement model · runs on PC</string>
     <string name="offline_depth">Format and depth model · uses Auto 3D strength</string>
-    <string name="offline_notice">Link sent to PC over USB. Folder Quest-Local/Videos</string>
+    <string name="offline_notice">Link sent to PC. Quest copies go to Movies/Wolvic.</string>
     <string name="offline_add">Queue on PC</string>
     <string name="offline_cancel">Cancel latest</string>
     <string name="offline_resolving">Finding the video source…</string>
@@ -20,5 +20,5 @@
     <string name="offline_failed">Download or processing failed. Check source access and models.</string>
     <string name="offline_busy">Video already queued or queue full.</string>
     <string name="offline_disconnected">Queue unavailable. Check USB and the PC download service.</string>
-    <string name="offline_help">Open a video fullscreen. Choose a preset and adjust height, enhancement and format. The panel remembers your settings.\n\nQueue on PC sends a link over USB without cookies. The PC stores the original in Quest-Local/Videos and processes it in the background. SBS uses Auto 3D strength and pop-out even when Auto 3D is off.\n\nAnimeVideo is faster. RealESRGAN and Base can take a long time. Status and cancellation apply to the latest job. Closing the panel keeps the queue running. Protected streams and some embedded videos are unavailable.</string>
+    <string name="offline_help">Open a video fullscreen. Choose a preset and adjust height, enhancement and format. The panel remembers your settings.\n\nQueue on PC sends a link without cookies. The PC stores the original in Quest-Local/Videos and processes it in the background. SBS uses Auto 3D strength and pop-out even when Auto 3D is off.\n\nPC + Quest copies the result to your headset. Stream from PC offers playback here when ready. Status and cancellation apply to the latest job. Closing the panel keeps the queue running. Protected streams and some embedded videos are unavailable.</string>
 </resources>

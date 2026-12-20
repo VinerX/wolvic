@@ -1,0 +1,27 @@
+<resources>
+    <string name="library_videos">My videos</string>
+    <string name="library_pc">PC only</string>
+    <string name="library_both">PC + Quest</string>
+    <string name="library_stream">Stream from PC</string>
+    <string name="library_empty">No videos yet</string>
+    <string name="library_refresh">Refresh</string>
+    <string name="library_play">Play local</string>
+    <string name="library_copy">Copy to Quest</string>
+    <string name="library_remove">Delete…</string>
+    <string name="library_local_remove">From Quest</string>
+    <string name="library_pc_remove">From PC</string>
+    <string name="library_confirm">Confirm</string>
+    <string name="library_cancel">Back</string>
+    <string name="library_copied">On Quest</string>
+    <string name="library_pending">Waiting for Quest</string>
+    <string name="library_copying">Copying</string>
+    <string name="library_full">Quest storage low</string>
+    <string name="library_retry">Retrying transfer</string>
+    <string name="library_ready">On PC</string>
+    <string name="library_unavailable">PC offline · Quest files</string>
+    <string name="library_no_player">No compatible player</string>
+    <string name="library_error">Action failed</string>
+    <string name="library_remove_pc">Delete original and output on PC?</string>
+    <string name="library_remove_local">Delete the Quest copy?</string>
+    <string name="library_help">PC + Quest saves the result in Movies/Wolvic. If disconnected, launch the server shortcut after reconnecting. The original stays on the PC.\n\nPC only stores the files on the computer. Stream from PC plays without copying. Streaming and transfers require a connected PC.\n\nChoose a headset player. For stereo, select side by side if necessary. Removing from PC deletes both versions on PC and keeps the Quest copy.</string>
+</resources>

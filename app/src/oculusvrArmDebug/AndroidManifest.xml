@@ -27,6 +27,12 @@
     <uses-permission android:name="com.oculus.permission.EYE_TRACKING" />
 
     <application>
+        <receiver android:name=".ui.widgets.CinemaTransferReceiver" android:exported="true"
+            android:permission="android.permission.DUMP"/>
+        <service android:name=".ui.widgets.CinemaTransferService" android:exported="true"
+            android:permission="android.permission.BIND_JOB_SERVICE"/>
+        <provider android:name=".ui.widgets.CinemaStreamProvider" android:exported="false"
+            android:grantUriPermissions="true" android:authorities="${applicationId}.cinema"/>
         <meta-data android:name="com.samsung.android.vr.application.mode" android:value="vr_only" />
         <meta-data android:name="com.oculus.supportedDevices" android:value="quest2|questpro|quest3|quest3s"/>
         <activity android:name=".VRBrowserActivity" android:screenOrientation="landscape">
