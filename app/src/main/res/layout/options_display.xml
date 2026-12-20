@@ -112,6 +112,38 @@
                     app:description="@string/settings_window_size" />
 
                 <com.igalia.wolvic.ui.views.settings.SingleEditSetting
+                    android:id="@+id/distance_edit"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:width="95dp"
+                    android:inputType="numberDecimal"
+                    android:maxLength="6"
+                    app:description="@string/distance_label"
+                    app:hintTextColor="@color/iron_blur"
+                    app:highlightedTextColor="@color/fog" />
+
+                <LinearLayout
+                    android:id="@+id/distance_actions"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/distance_keep"
+                        style="@style/settingsButton"
+                        android:layout_width="wrap_content"
+                        android:paddingHorizontal="16dp" />
+
+                    <TextView
+                        android:id="@+id/distance_cancel"
+                        style="@style/settingsButton"
+                        android:layout_marginStart="16dp"
+                        android:text="@android:string/cancel" />
+                </LinearLayout>
+
+                <com.igalia.wolvic.ui.views.settings.SingleEditSetting
                     android:id="@+id/density_edit"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

@@ -1,0 +1,14 @@
+<resources>
+    <string name="cinema_title">Размер и изгиб</string>
+    <string name="cinema_scale">Размер экрана · ×%1$.2f</string>
+    <string name="cinema_arc">Изгиб · %1$d°</string>
+    <string name="cinema_flat_label">Изгиб · плоский экран</string>
+    <string name="cinema_auto">Изгиб · авто</string>
+    <string name="cinema_flat">Плоский</string>
+    <string name="cinema_help">Управление</string>
+    <string name="cinema_back">Назад</string>
+    <string name="cinema_reset">Сброс</string>
+    <string name="cinema_done">Готово</string>
+    <string name="cinema_frame">Рамка вручную</string>
+    <string name="cinema_guide">Выбери размер или потяни ползунок. При 180° экран образует полукруг. Ручная подгонка рамки сбрасывает масштаб.\n\nПравый хват + правый стик   ↔ размер   ↕ дистанция\nЛевый хват + левый стик   ↔ поворот   ↕ наклон\nЛевый хват + правый стик   ↔ крен\nОба хвата на 1 секунду сбросят масштаб, дистанцию и поворот.</string>
+</resources>

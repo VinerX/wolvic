@@ -519,12 +519,26 @@ public class TrayWidget extends UIWidget implements WidgetManagerDelegate.Update
         aPlacement.rotationAxisX = 1.0f;
         aPlacement.rotation = (float)Math.toRadians(-45);
         aPlacement.cylinder = false;
+        if (context.getResources().getBoolean(R.bool.dock_tray_under_navigation)) {
+            float gap = WidgetPlacement.dpDimension(context, R.dimen.navigation_gap);
+            float barHeight = WidgetPlacement.floatDimension(context, R.dimen.window_world_width)
+                    * WidgetPlacement.dpDimension(context, R.dimen.navigation_bar_height)
+                    / WidgetPlacement.dpDimension(context, R.dimen.navigation_bar_width);
+            aPlacement.translationY = -2 * gap - WidgetPlacement.unitFromMeters(barHeight);
+            aPlacement.anchorY = 1.0f;
+            aPlacement.rotation = 0;
+            aPlacement.cylinder = true;
+        }
         aPlacement.textureScale *= aPlacement.worldWidth;
         updatePlacementTranslationZ();
     }
 
     @Override
     public void updatePlacementTranslationZ() {
+        if (getResources().getBoolean(R.bool.dock_tray_under_navigation)) {
+            getPlacement().translationZ = 0;
+            return;
+        }
         getPlacement().translationZ = WidgetPlacement.unitFromMeters(getContext(), R.dimen.tray_world_z) -
                 WidgetPlacement.getWindowWorldZMeters(getContext());
     }

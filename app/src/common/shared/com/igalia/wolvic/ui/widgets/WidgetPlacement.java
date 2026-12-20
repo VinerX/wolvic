@@ -46,6 +46,7 @@ public class WidgetPlacement {
     public int width;
     public int height;
     public float worldWidth = -1.0f;
+    public boolean cinemaScreen;
     public float anchorX = 0.5f;
     public float anchorY = 0.5f;
     public float translationX;
@@ -97,6 +98,7 @@ public class WidgetPlacement {
         this.width = w.width;
         this.height = w.height;
         this.worldWidth = w.worldWidth;
+        this.cinemaScreen = w.cinemaScreen;
         this.anchorX = w.anchorX;
         this.anchorY = w.anchorY;
         this.translationX = w.translationX;
@@ -163,13 +165,15 @@ public class WidgetPlacement {
         height = (int)Math.ceil((aView.getMeasuredHeight() + paddingV)/density) + border * 2;
     }
 
-    public static float getWindowWorldZ(Context aContext) {
-        float value = SettingsStore.getInstance(aContext).getWindowDistance();
+    public static WindowDistanceRange windowDistances(Context context) {
+        return new WindowDistanceRange(-floatDimension(context, R.dimen.window_world_z_min),
+                -floatDimension(context, R.dimen.window_world_z_max),
+                -floatDimension(context, R.dimen.window_grab_z_min),
+                -floatDimension(context, R.dimen.window_grab_z_max));
+    }
 
-        // linear interpolation between min and max positions
-        float minDistance = floatDimension(aContext, R.dimen.window_world_z_min);
-        float maxDistance = floatDimension(aContext, R.dimen.window_world_z_max);
-        return minDistance + value * (maxDistance - minDistance);
+    public static float getWindowWorldZ(Context context) {
+        return -windowDistances(context).meters(SettingsStore.getInstance(context).getWindowDistance());
     }
 
     public static float getWindowWorldZMeters(Context aContext) {

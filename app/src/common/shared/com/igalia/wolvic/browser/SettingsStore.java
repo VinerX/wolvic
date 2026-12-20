@@ -526,12 +526,30 @@ public class SettingsStore {
         editor.apply();
     }
 
+    private WindowDistancePreview windowDistancePreview;
+
+    public void previewWindowDistance(float distance, long duration) {
+        windowDistancePreview = new WindowDistancePreview(distance, android.os.SystemClock.elapsedRealtime(), duration);
+    }
+
+    public boolean finishWindowDistancePreview(boolean save) {
+        WindowDistancePreview preview = windowDistancePreview;
+        windowDistancePreview = null;
+        if (save && preview != null && preview.canConfirm(android.os.SystemClock.elapsedRealtime())) {
+            setWindowDistance(preview.value());
+            return true;
+        }
+        return false;
+    }
+
     @FloatRange(from = 0, to = 1)
     public float getWindowDistance() {
+        if (windowDistancePreview != null) return windowDistancePreview.value();
         return mPrefs.getFloat(mContext.getString(R.string.settings_key_window_distance), WINDOW_DISTANCE_DEFAULT);
     }
 
     public void setWindowDistance(@FloatRange(from = 0, to = 1) float distance) {
+        if (windowDistancePreview != null) return;
         SharedPreferences.Editor editor = mPrefs.edit();
         editor.putFloat(mContext.getString(R.string.settings_key_window_distance), distance);
         editor.apply();
@@ -779,6 +797,14 @@ public class SettingsStore {
         SharedPreferences.Editor editor = mPrefs.edit();
         editor.putString(mContext.getString(R.string.settings_key_content_languages), json.toString());
         editor.apply();
+    }
+
+    public int getCinemaArc() {
+        return mPrefs.getInt("cinema_arc_degrees", 0);
+    }
+
+    public void setCinemaArc(int degrees) {
+        mPrefs.edit().putInt("cinema_arc_degrees", degrees).apply();
     }
 
     public float getCylinderDensity() {

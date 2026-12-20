@@ -14,6 +14,7 @@ import androidx.databinding.DataBindingUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.igalia.wolvic.R;
+import com.igalia.wolvic.utils.DeviceType;
 import com.igalia.wolvic.VRBrowserActivity;
 import com.igalia.wolvic.browser.SettingsStore;
 import com.igalia.wolvic.browser.adapter.ComponentsAdapter;
@@ -319,7 +320,8 @@ public class HamburgerMenuWidget extends UIWidget implements
                     }
                     return null;
                 })
-                .withTitle(getContext().getString(R.string.hamburger_menu_resize))
+                .withTitle(getContext().getString(DeviceType.isOculus6DOFBuild() && mWidgetManager.getWindows().getWindowsCount() == 1
+                        ? R.string.cinema_title : R.string.hamburger_menu_resize))
                 .withIcon(R.drawable.ic_icon_resize)
                 .build());
 

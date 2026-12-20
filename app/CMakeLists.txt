@@ -131,7 +131,7 @@ if(OPENXR)
     )
 endif()
 
-if(OCULUSVR)
+if(OCULUSVR AND VR_SDK_EXTRA_LIB STREQUAL "ovrplatform-lib")
 include_directories(${CMAKE_SOURCE_DIR}/../third_party/OVRPlatformSDK/Include)
 add_custom_command(TARGET native-lib POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy

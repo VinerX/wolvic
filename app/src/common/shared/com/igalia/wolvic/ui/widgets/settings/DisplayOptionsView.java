@@ -7,6 +7,7 @@ package com.igalia.wolvic.ui.widgets.settings;
 
 import android.content.Context;
 import android.graphics.Point;
+import android.os.CountDownTimer;
 import android.view.LayoutInflater;
 import android.view.View;
 
@@ -30,6 +31,58 @@ class DisplayOptionsView extends SettingsView {
 
     private OptionsDisplayBinding mBinding;
     private String mDefaultHomepageUrl;
+    private static final long PREVIEW_MS = 10_000;
+    private CountDownTimer distanceTimer;
+
+    private void displayDistance() {
+        float meters = -WidgetPlacement.getWindowWorldZ(getContext());
+        mBinding.distanceEdit.setFirstText(String.format(java.util.Locale.US, "%.2f", meters));
+    }
+
+    private void previewDistance() {
+        var range = WidgetPlacement.windowDistances(getContext());
+        try {
+            float value = range.parse(mBinding.distanceEdit.getFirstText());
+            SettingsStore.getInstance(getContext()).previewWindowDistance(value, PREVIEW_MS);
+        } catch (NumberFormatException e) {
+            displayDistance();
+            showAlert(getContext().getString(R.string.distance_label),
+                    getContext().getString(R.string.distance_range, range.near, range.far));
+            return;
+        }
+
+        mBinding.distanceEdit.setVisibility(GONE);
+        mBinding.distanceActions.setVisibility(VISIBLE);
+        distanceTimer = new CountDownTimer(PREVIEW_MS, 1000) {
+            @Override public void onTick(long remaining) {
+                mBinding.distanceKeep.setText(getContext().getString(R.string.distance_keep,
+                        (remaining + 999) / 1000));
+            }
+
+            @Override public void onFinish() {
+                finishPreview(false);
+            }
+        }.start();
+        mWidgetManager.getWindows().refreshWindowDistance();
+    }
+
+    private void finishPreview(boolean keep) {
+        if (distanceTimer == null) return;
+        distanceTimer.cancel();
+        distanceTimer = null;
+        boolean confirmed = SettingsStore.getInstance(getContext()).finishWindowDistancePreview(keep);
+        if (!confirmed) mWidgetManager.getWindows().refreshWindowDistance();
+        mBinding.distanceActions.setVisibility(GONE);
+        mBinding.distanceEdit.setVisibility(VISIBLE);
+        displayDistance();
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        finishPreview(false);
+        super.onDetachedFromWindow();
+    }
+
 
     public DisplayOptionsView(Context aContext, WidgetManagerDelegate aWidgetManager) {
         super(aContext, aWidgetManager);
@@ -42,6 +95,7 @@ class DisplayOptionsView extends SettingsView {
 
     @Override
     protected void updateUI() {
+        finishPreview(false);
         super.updateUI();
 
         LayoutInflater inflater = LayoutInflater.from(getContext());
@@ -120,6 +174,11 @@ class DisplayOptionsView extends SettingsView {
         mBinding.homepageEdit.setOnSaveClickedListener(mHomepageListener);
         setHomepage(SettingsStore.getInstance(getContext()).getHomepage());
 
+        displayDistance();
+        mBinding.distanceEdit.setOnSaveClickedListener(view -> previewDistance());
+        mBinding.distanceKeep.setOnClickListener(view -> finishPreview(true));
+        mBinding.distanceCancel.setOnClickListener(view -> finishPreview(false));
+
         mBinding.densityEdit.setHint1(String.valueOf(SettingsStore.DISPLAY_DENSITY_DEFAULT));
         mBinding.densityEdit.setDefaultFirstValue(String.valueOf(SettingsStore.DISPLAY_DENSITY_DEFAULT));
         mBinding.densityEdit.setFirstText(Float.toString(SettingsStore.getInstance(getContext()).getDisplayDensity()));
@@ -135,6 +194,7 @@ class DisplayOptionsView extends SettingsView {
 
     @Override
     public void onHidden() {
+        finishPreview(false);
         if (!isEditing()) {
             super.onHidden();
         }
@@ -142,6 +202,7 @@ class DisplayOptionsView extends SettingsView {
 
     @Override
     protected void onDismiss() {
+        finishPreview(false);
         if (!isEditing()) {
             super.onDismiss();
         }
@@ -150,6 +211,11 @@ class DisplayOptionsView extends SettingsView {
     @Override
     public boolean isEditing() {
         boolean editing = false;
+        if (mBinding.distanceEdit.isEditing()) {
+            editing = true;
+            mBinding.distanceEdit.cancel();
+            displayDistance();
+        }
 
         if (mBinding.densityEdit.isEditing()) {
             editing = true;
@@ -257,6 +323,9 @@ class DisplayOptionsView extends SettingsView {
             setCenterWindows(enabled, true);
 
     private OnClickListener mResetListener = (view) -> {
+        finishPreview(false);
+        SettingsStore.getInstance(getContext()).setWindowDistance(SettingsStore.WINDOW_DISTANCE_DEFAULT);
+        displayDistance();
         boolean restart = false;
 
         if (!mBinding.uaRadio.getValueForId(mBinding.uaRadio.getCheckedRadioButtonId()).equals(SettingsStore.UA_MODE_DEFAULT)) {
@@ -493,6 +562,10 @@ class DisplayOptionsView extends SettingsView {
     @Override
     public void onGlobalFocusChanged(View oldFocus, View newFocus) {
         if (oldFocus != null) {
+            if (mBinding.distanceEdit.contains(oldFocus) && mBinding.distanceEdit.isEditing()) {
+                mBinding.distanceEdit.cancel();
+                displayDistance();
+            }
             if (mBinding.densityEdit.contains(oldFocus) && mBinding.densityEdit.isEditing()) {
                 mBinding.densityEdit.cancel();
             }

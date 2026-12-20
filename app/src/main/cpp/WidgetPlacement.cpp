@@ -62,6 +62,7 @@ WidgetPlacement::FromJava(JNIEnv* aEnv, jobject& aObject) {
   GET_INT_FIELD(parentAnchorGravity);
   GET_FLOAT_FIELD(density, "density");
   GET_FLOAT_FIELD(worldWidth, "worldWidth");
+  GET_BOOLEAN_FIELD(cinemaScreen);
   GET_BOOLEAN_FIELD(visible);
   GET_INT_FIELD(scene);
   GET_BOOLEAN_FIELD(showPointer);

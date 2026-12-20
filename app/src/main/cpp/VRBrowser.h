@@ -52,7 +52,7 @@ void OnAppFocusChanged(const bool aIsFocused);
 void SetEyeTrackingSupported(bool aIsSupported);
 void SetHandTrackingSupported(bool aIsSupported);
 void OnControllersAvailable();
-void MoveWindowDistance(jfloat aMeters);
+void MoveWindowDistance(jfloat aMeters, bool reset = false);
 void OnMaxCompositionLayersAvailable(jint aNumLayers);
 } // namespace VRBrowser;
 

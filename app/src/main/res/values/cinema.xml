@@ -1,0 +1,14 @@
+<resources>
+    <string name="cinema_title">Size and curve</string>
+    <string name="cinema_scale">Screen size · ×%1$.2f</string>
+    <string name="cinema_arc">Curve · %1$d°</string>
+    <string name="cinema_flat_label">Curve · flat</string>
+    <string name="cinema_auto">Curve · automatic</string>
+    <string name="cinema_flat">Flat</string>
+    <string name="cinema_help">Controls</string>
+    <string name="cinema_back">Back</string>
+    <string name="cinema_reset">Reset</string>
+    <string name="cinema_done">Done</string>
+    <string name="cinema_frame">Manual resize</string>
+    <string name="cinema_guide">Choose a size or drag the slider. At 180° the screen forms a semicircle. Manual resize resets zoom.\n\nRight grip + right stick   ↔ size   ↕ distance\nLeft grip + left stick   ↔ turn   ↕ tilt\nLeft grip + right stick   ↔ roll\nHold both grips for 1 second to reset zoom, distance and rotation.</string>
+</resources>

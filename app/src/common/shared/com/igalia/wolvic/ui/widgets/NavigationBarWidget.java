@@ -111,6 +111,7 @@ public class NavigationBarWidget extends UIWidget implements WSession.Navigation
     private NavigationBarBinding mBinding;
     private AudioEngine mAudio;
     private WindowWidget mAttachedWindow;
+    private CinemaPanelWidget mCinemaPanel;
     private Runnable mResizeBackHandler;
     private Runnable mFullScreenBackHandler;
     private Runnable mVRVideoBackHandler;
@@ -352,6 +353,9 @@ public class NavigationBarWidget extends UIWidget implements WSession.Navigation
             }
         });
 
+        if (DeviceType.isOculus6DOFBuild()) {
+            mBinding.navigationBarFullscreen.fullScreenResizeEnterButton.setTooltipText(getContext().getString(R.string.cinema_title));
+        }
         mBinding.navigationBarFullscreen.fullScreenResizeEnterButton.setOnClickListener(view -> {
             view.requestFocusFromTouch();
             enterResizeMode();
@@ -547,6 +551,7 @@ public class NavigationBarWidget extends UIWidget implements WSession.Navigation
         }
         mSendTabDialog = null;
 
+        if (mCinemaPanel != null) mCinemaPanel.releaseWidget();
         super.releaseWidget();
     }
 
@@ -559,7 +564,7 @@ public class NavigationBarWidget extends UIWidget implements WSession.Navigation
         aPlacement.anchorY = 1.0f;
         aPlacement.parentAnchorX = 0.5f;
         aPlacement.parentAnchorY = 0.0f;
-        aPlacement.translationY = -35;
+        aPlacement.translationY = -WidgetPlacement.dpDimension(getContext(), R.dimen.navigation_gap);
         aPlacement.cylinder = true;
     }
 
@@ -573,6 +578,7 @@ public class NavigationBarWidget extends UIWidget implements WSession.Navigation
 
     @Override
     public void detachFromWindow() {
+        closeCinemaPanel();
         hideMenu();
         hideAllNotifications();
 
@@ -729,6 +735,7 @@ public class NavigationBarWidget extends UIWidget implements WSession.Navigation
     }
 
     private void enterFullScreenMode() {
+        closeCinemaPanel();
         assert !mAttachedWindow.isFullScreen();
         hideMenu();
         hideAllNotifications();
@@ -778,6 +785,7 @@ public class NavigationBarWidget extends UIWidget implements WSession.Navigation
     }
 
     private void exitFullScreenMode() {
+        closeCinemaPanel();
         mWidgetPlacement = mBeforeFullscreenPlacement;
         updateWidget();
 
@@ -812,6 +820,24 @@ public class NavigationBarWidget extends UIWidget implements WSession.Navigation
     }
 
     private void enterResizeMode() {
+        if (DeviceType.isOculus6DOFBuild() && mAttachedWindow.getPlacement().cinemaScreen) {
+            hideMenu();
+            hideAllNotifications();
+            closeFloatingMenus();
+            if (mCinemaPanel == null) {
+                mCinemaPanel = new CinemaPanelWidget((VRBrowserActivity) getContext(), this::enterManualResize);
+            }
+            mCinemaPanel.open(mAttachedWindow);
+            return;
+        }
+        enterManualResize();
+    }
+
+    private void closeCinemaPanel() {
+        if (mCinemaPanel != null && mCinemaPanel.isVisible()) mCinemaPanel.hide(REMOVE_WIDGET);
+    }
+
+    private void enterManualResize() {
         hideMenu();
         hideAllNotifications();
 

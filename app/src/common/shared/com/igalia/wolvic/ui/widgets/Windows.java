@@ -892,6 +892,8 @@ public class Windows implements TrayListener, TopBarWidget.Delegate, TitleBarWid
 
     private void placeWindow(@NonNull WindowWidget aWindow, WindowPlacement aPosition, boolean curvedMode, boolean centerWindow) {
         WidgetPlacement placement = aWindow.getPlacement();
+        placement.cinemaScreen = aPosition == WindowPlacement.FRONT &&
+                (mFullscreenWindow == aWindow || getCurrentWindows().size() == 1);
         aWindow.setWindowPlacement(aPosition);
         aWindow.setIsCurved(curvedMode);
         switch (aPosition) {
@@ -1097,6 +1099,15 @@ public class Windows implements TrayListener, TopBarWidget.Delegate, TitleBarWid
         }
     }
 
+    public void refreshWindowDistance() {
+        WindowWidget frontWindow = getFrontWindow();
+        if (frontWindow != null) {
+            frontWindow.getPlacement().translationZ = WidgetPlacement.getWindowWorldZMeters(mContext);
+            mWidgetManager.updateWidgetsPlacementTranslationZ();
+            updateViews();
+        }
+    }
+
     public void resetWindowsPosition() {
         WindowWidget frontWindow = getFrontWindow();
         if (frontWindow != null) {
@@ -1109,8 +1120,6 @@ public class Windows implements TrayListener, TopBarWidget.Delegate, TitleBarWid
             new SharedPreferences.OnSharedPreferenceChangeListener() {
                 @Override
                 public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
-                    WindowWidget frontWindow = getFrontWindow();
-
                     if (Objects.equals(key, mContext.getString(R.string.settings_key_window_movement))) {
                         // Reset the position of the windows when the setting becomes disabled.
                         if (!sharedPreferences.getBoolean(key, SettingsStore.WINDOW_MOVEMENT_DEFAULT)) {
@@ -1121,11 +1130,7 @@ public class Windows implements TrayListener, TopBarWidget.Delegate, TitleBarWid
                     if (!Objects.equals(key, mContext.getString(R.string.settings_key_window_distance)))
                         return;
 
-                    if (frontWindow != null) {
-                        frontWindow.getPlacement().translationZ = WidgetPlacement.getWindowWorldZMeters(mContext);
-                        mWidgetManager.updateWidgetsPlacementTranslationZ();
-                        updateViews();
-                    }
+                    refreshWindowDistance();
                 }
             };
 

@@ -4,6 +4,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 #include "BrowserWorld.h"
+#include "CinemaControls.h"
 #include "Controller.h"
 #include "ControllerContainer.h"
 #include "FadeAnimation.h"
@@ -184,6 +185,7 @@ struct BrowserWorld::State {
   CameraPtr leftCamera;
   CameraPtr rightCamera;
   float cylinderDensity;
+  float cinemaArc = 0;
   float nearClip;
   float farClip;
   JNIEnv* env;
@@ -208,6 +210,12 @@ struct BrowserWorld::State {
   bool wasInGazeMode = false;
   WebXRInterstialState webXRInterstialState;
   vrb::Matrix widgetsYaw;
+  CinemaControls cinema;
+  vrb::Matrix CinemaRotation() const;
+  float CinemaScale(const WidgetPlacementPtr& placement) const {
+    return placement->cinemaScreen && !vrVideo && !widgetResizer ? cinema.scale : 1.f;
+  }
+  void UpdateCinemaControls(bool& relayout);
   bool wasWebXRRendering = false;
   double lastBatteryLevelUpdate = -1.0;
   bool reorientRequested = false;
@@ -420,8 +428,52 @@ BrowserWorld::State::UpdateGazeModeState() {
   }
 }
 
+vrb::Matrix
+BrowserWorld::State::CinemaRotation() const {
+  if (vrVideo || widgetResizer || (!cinema.pitch && !cinema.yaw && !cinema.roll))
+    return Matrix::Identity();
+  for (const auto& widget : widgets) {
+    if (!widget->IsVisible() || !widget->GetPlacement()->cinemaScreen) continue;
+    const auto center = widget->GetTransform().GetTranslation();
+    constexpr float radians = M_PI / 180.f;
+    return Matrix::Translation(center)
+        .PostMultiply(Matrix::Rotation(Vector(0, 1, 0), cinema.yaw * radians))
+        .PostMultiply(Matrix::Rotation(Vector(1, 0, 0), cinema.pitch * radians))
+        .PostMultiply(Matrix::Rotation(Vector(0, 0, 1), cinema.roll * radians))
+        .PostMultiply(Matrix::Translation(-center));
+  }
+  return Matrix::Identity();
+}
+
+void
+BrowserWorld::State::UpdateCinemaControls(bool& relayout) {
+  CinemaControls::Stick left, right;
+  if (!vrVideo && !widgetResizer && !movingWidget && lockMode != LockMode::CONTROLLER) {
+    for (const auto& controller : controllers->GetControllers()) {
+      if (!controller.enabled || controller.mode != ControllerMode::Device ||
+          controller.numAxes <= device::kImmersiveAxisThumbstickY) continue;
+      auto& stick = controller.leftHanded ? left : right;
+      stick.grip = controller.buttonState & ControllerDelegate::BUTTON_SQUEEZE;
+      stick.x = controller.immersiveAxes[device::kImmersiveAxisThumbstickX];
+      stick.y = -controller.immersiveAxes[device::kImmersiveAxisThumbstickY];
+    }
+  }
+  auto action = cinema.Update(left, right, context->GetTimestamp());
+  if (action.reset) {
+    widgetsYaw = Matrix::Identity();
+    device->SetReorientTransform(Matrix::Identity());
+    VRBrowser::MoveWindowDistance(0, true);
+  } else if (action.distance) {
+    VRBrowser::MoveWindowDistance(action.distance);
+  }
+  relayout |= action.layout;
+}
+
 void
 BrowserWorld::State::UpdateControllers(bool& aRelayoutWidgets) {
+#ifdef OCULUSVR
+  UpdateCinemaControls(aRelayoutWidgets);
+#endif
   EnsureControllerFocused();
   int leftBatteryLevel = -1;
   int rightBatteryLevel = -1;
@@ -474,6 +526,11 @@ BrowserWorld::State::UpdateControllers(bool& aRelayoutWidgets) {
 
     const vrb::Vector start = controller.StartPoint();
     const vrb::Vector direction = controller.Direction();
+
+    if (cinema.active || (lockMode == LockMode::CONTROLLER && controller.focused)) {
+      controller.scrollDeltaX = controller.scrollDeltaY = 0.0f;
+      controller.scrollStart = -1.0;
+    }
 
     WidgetPtr hitWidget;
     float hitDistance = farClip;
@@ -886,15 +943,20 @@ BrowserWorld::State::SortWidgets() {
 
 void
 BrowserWorld::State::UpdateWidgetCylinder(const WidgetPtr& aWidget, const float aDensity) {
-  const bool useCylinder = aDensity > 0 && aWidget->GetPlacement()->cylinder;
+  const auto& placement = aWidget->GetPlacement();
+  const float base = placement->cinemaScreen && !vrVideo && !widgetResizer
+      ? CinemaControls::Density(aDensity, placement->GetWorldWidth(), Cylinder::kWorldDensityRatio, cinemaArc)
+      : aDensity;
+  const float density = base * CinemaScale(placement);
+  const bool useCylinder = density > 0 && aWidget->GetPlacement()->cylinder;
   if (useCylinder && aWidget->GetCylinder()) {
-    aWidget->SetCylinderDensity(aDensity);
+    aWidget->SetCylinderDensity(density);
   } else if (useCylinder && !aWidget->GetCylinder()) {
     VRLayerSurfacePtr moveLayer = aWidget->GetLayer();
     VRLayerCylinderPtr layer = aWidget->GetPlacement()->layer ? device->CreateLayerCylinder(moveLayer) : nullptr;
     CylinderPtr cylinder = Cylinder::Create(create, layer);
     aWidget->SetCylinder(cylinder);
-    aWidget->SetCylinderDensity(aDensity);
+    aWidget->SetCylinderDensity(density);
   } else if (aWidget->GetCylinder()) {
     float w = 0, h = 0;
     aWidget->GetWorldSize(w, h);
@@ -1202,7 +1264,23 @@ BrowserWorld::ThrottledWindowDistanceComputation(const vrb::Matrix& controllerTr
     // absolute measurement winds up past the ends of the range: once the distance
     // clamps, every bit of further travel has to be unwound before the window moves
     // again, which leaves the gesture looking dead once the arm has covered any ground.
-    VRBrowser::MoveWindowDistance(extension - *m.windowMoveLastExtension);
+    float delta = extension - *m.windowMoveLastExtension;
+    for (const auto& controller : m.controllers->GetControllers()) {
+        if (!controller.focused || controller.numAxes <= device::kImmersiveAxisThumbstickY)
+            continue;
+
+        constexpr float deadZone = 0.18f;
+        constexpr float maxExtensionPerSecond = 0.9f;
+        const float stick = -controller.immersiveAxes[device::kImmersiveAxisThumbstickY];
+        if (fabsf(stick) > deadZone) {
+            const float strength = (fabsf(stick) - deadZone) / (1.0f - deadZone);
+            const float seconds = fminf(duration * 0.001f, 0.05f);
+            delta += copysignf(strength * strength * maxExtensionPerSecond * seconds, stick);
+        }
+        break;
+    }
+    if (delta != 0.0f)
+        VRBrowser::MoveWindowDistance(delta);
     m.windowMoveLastExtension = extension;
 }
 
@@ -1295,7 +1373,12 @@ BrowserWorld::StartFrame() {
         m.previousWindowRotation = std::move(rotation);
         m.reorientRequested = true;
       }
-      m.device->Reorient(reorientTransform, m.lockMode == LockMode::HEAD ? DeviceDelegate::ReorientMode::SIX_DOF : DeviceDelegate::ReorientMode::NO_ROLL);
+#if defined(OCULUSVR)
+      constexpr auto grabMode = DeviceDelegate::ReorientMode::FREE_ROTATION;
+#else
+      constexpr auto grabMode = DeviceDelegate::ReorientMode::NO_ROLL;
+#endif
+      m.device->Reorient(reorientTransform, m.lockMode == LockMode::HEAD ? DeviceDelegate::ReorientMode::SIX_DOF : grabMode);
     } else {
         m.previousWindowRotation.reset();
         m.windowMoveStartOrientation.reset();
@@ -1501,7 +1584,7 @@ BrowserWorld::UpdateWidget(int32_t aHandle, const WidgetPlacementPtr& aPlacement
   float worldWidth = 0.0f, worldHeight = 0.0f;
   widget->GetWorldSize(worldWidth, worldHeight);
 
-  float newWorldWidth = aPlacement->GetWorldWidth();
+  float newWorldWidth = aPlacement->GetWorldWidth() * m.CinemaScale(aPlacement);
 
   if (newWorldWidth != worldWidth || oldWidth != aPlacement->width || oldHeight != aPlacement->height) {
     widget->SetWorldWidth(newWorldWidth);
@@ -1553,6 +1636,10 @@ BrowserWorld::StartWidgetResize(int32_t aHandle, const vrb::Vector& aMaxSize, co
   ASSERT_ON_RENDER_THREAD();
   WidgetPtr widget = m.GetWidget(aHandle);
   if (widget) {
+    if (widget->GetPlacement()->cinemaScreen && m.cinema.scale != 1.f) {
+      m.cinema.scale = 1.f;
+      UpdateVisibleWidgets();
+    }
     m.widgetResizer = widget->StartResize(aMaxSize, aMinSize);
     m.rootTransparent->AddNode(m.widgetResizer->GetRoot());
   }
@@ -1569,6 +1656,7 @@ BrowserWorld::FinishWidgetResize(int32_t aHandle) {
   if (m.widgetResizer) {
     m.widgetResizer->GetRoot()->RemoveFromParents();
     m.widgetResizer = nullptr;
+    UpdateVisibleWidgets();
   }
 }
 
@@ -1675,7 +1763,8 @@ BrowserWorld::LayoutWidget(int32_t aHandle) {
                                         aPlacement->translation.z() * WidgetPlacement::kWorldDPIRatio);
 
   const float anchorX = (aPlacement->anchor.x() - 0.5f) * worldWidth;
-  const float anchorY = (aPlacement->anchor.y() - 0.5f) * worldHeight;
+  // Keep the display center fixed while zooming around its bottom layout anchor.
+  const float anchorY = (aPlacement->anchor.y() - 0.5f) * worldHeight / m.CinemaScale(aPlacement);
 
   if (aPlacement->rotationAxis.Magnitude() > std::numeric_limits<float>::epsilon()) {
     transform = vrb::Matrix::Rotation(aPlacement->rotationAxis, aPlacement->rotation);
@@ -1717,7 +1806,8 @@ BrowserWorld::LayoutWidget(int32_t aHandle) {
   if (!widget->GetCylinder()) {
     widget->LayoutQuadWithCylinderParent(parent);
   } else if (widget->GetLayer()) {
-    widget->RecenterYawInCylinderLayer(m.device->GetReorientTransform());
+    widget->RecenterYawInCylinderLayer(m.device->GetReorientTransform()
+        .PostMultiply(m.widgetsYaw).PostMultiply(m.CinemaRotation()));
   }
 }
 
@@ -1804,7 +1894,19 @@ BrowserWorld::RecenterUIYaw(const YawTarget aTarget) {
 }
 
 void
-BrowserWorld::SetCylinderDensity(const float aDensity) {
+BrowserWorld::SetCinemaScale(float scale) {
+  m.cinema.scale = CinemaControls::ClampScale(scale);
+  UpdateVisibleWidgets();
+}
+
+float
+BrowserWorld::GetCinemaScale() const {
+  return m.cinema.scale;
+}
+
+void
+BrowserWorld::SetCylinderDensity(float aDensity, float arc) {
+  m.cinemaArc = arc;
   m.cylinderDensity = aDensity;
   for (WidgetPtr& widget: m.widgets) {
     m.UpdateWidgetCylinder(widget, aDensity);
@@ -1866,7 +1968,8 @@ BrowserWorld::TickWorld() {
     return;
 
   m.rootOpaque->SetTransform(m.device->GetReorientTransform());
-  m.rootTransparent->SetTransform(m.device->GetReorientTransform().PostMultiply(m.widgetsYaw));
+  m.rootTransparent->SetTransform(m.device->GetReorientTransform()
+      .PostMultiply(m.widgetsYaw).PostMultiply(m.CinemaRotation()));
   if (m.rootEnvironment) {
     m.rootEnvironment->SetTransform(m.device->GetReorientTransform());
   }
@@ -2281,8 +2384,18 @@ JNI_METHOD(void, recenterUIYawNative)
 }
 
 JNI_METHOD(void, setCylinderDensityNative)
-(JNIEnv*, jobject, jfloat aDensity) {
-  crow::BrowserWorld::Instance().SetCylinderDensity(aDensity);
+(JNIEnv*, jobject, jfloat aDensity, jfloat arc) {
+  crow::BrowserWorld::Instance().SetCylinderDensity(aDensity, arc);
+}
+
+JNI_METHOD(void, setCinemaScaleNative)
+(JNIEnv*, jobject, jfloat scale) {
+  crow::BrowserWorld::Instance().SetCinemaScale(scale);
+}
+
+JNI_METHOD(jfloat, getCinemaScaleNative)
+(JNIEnv*, jobject) {
+  return crow::BrowserWorld::Instance().GetCinemaScale();
 }
 
 JNI_METHOD(void, runCallbackNative)

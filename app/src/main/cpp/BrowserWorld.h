@@ -73,7 +73,9 @@ public:
   void SetControllersVisible(const bool aVisible);
   enum class YawTarget { ALL, WIDGETS };
   void RecenterUIYaw(const YawTarget aTarget);
-  void SetCylinderDensity(const float aDensity);
+  void SetCylinderDensity(float aDensity, float arc);
+  void SetCinemaScale(float scale);
+  float GetCinemaScale() const;
   enum class WebXRInterstialState { FORCED, ALLOW_DISMISS, HIDDEN };
   void SetWebXRInterstitalState(const WebXRInterstialState aState);
   void SetIsServo(const bool aIsServo);

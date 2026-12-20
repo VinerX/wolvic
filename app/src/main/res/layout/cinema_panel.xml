@@ -1,0 +1,48 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/cinema_background"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="52dp"
+        android:gravity="center_vertical">
+        <TextView android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:text="@string/cinema_title"
+            android:textSize="24sp" android:textStyle="bold" android:textColor="#FFFFFF"/>
+        <Button android:id="@+id/cinema_help" style="@style/CinemaButton"
+            android:layout_width="164dp" android:layout_weight="0" android:text="@string/cinema_help"/>
+    </LinearLayout>
+
+    <TextView android:id="@+id/cinema_guide" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical"
+        android:text="@string/cinema_guide" android:textSize="17sp" android:textColor="#EFF5FF"
+        android:lineSpacingExtra="4dp" android:visibility="gone"/>
+
+    <LinearLayout android:id="@+id/cinema_controls" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical"
+        android:gravity="center_vertical">
+
+        <TextView android:id="@+id/cinema_scale_label" style="@style/CinemaLabel"/>
+        <SeekBar android:id="@+id/cinema_scale_slider" android:layout_width="match_parent"
+            android:layout_height="44dp" android:progressTint="#70D9FF" android:thumbTint="#70D9FF"/>
+        <LinearLayout android:id="@+id/cinema_scale_buttons" android:layout_width="match_parent"
+            android:layout_height="52dp"/>
+
+        <TextView android:id="@+id/cinema_arc_label" style="@style/CinemaLabel"/>
+        <SeekBar android:id="@+id/cinema_arc_slider" android:layout_width="match_parent"
+            android:layout_height="44dp" android:progressTint="#70D9FF" android:thumbTint="#70D9FF"/>
+        <LinearLayout android:id="@+id/cinema_arc_buttons" android:layout_width="match_parent"
+            android:layout_height="52dp"/>
+
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="54dp">
+        <Button android:id="@+id/cinema_frame" style="@style/CinemaButton"
+            android:text="@string/cinema_frame"/>
+        <Button android:id="@+id/cinema_reset" style="@style/CinemaButton"
+            android:text="@string/cinema_reset"/>
+        <Button android:id="@+id/cinema_done" style="@style/CinemaButton"
+            android:backgroundTint="#08758F" android:text="@string/cinema_done"/>
+    </LinearLayout>
+</LinearLayout>

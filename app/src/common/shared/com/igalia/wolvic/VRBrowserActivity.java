@@ -2044,7 +2044,8 @@ public class VRBrowserActivity extends PlatformActivity implements WidgetManager
     @Override
     public void setCylinderDensityForce(final float aDensity) {
         mCurrentCylinderDensity = aDensity;
-        queueRunnable(() -> setCylinderDensityNative(aDensity));
+        int arc = SettingsStore.getInstance(this).getCinemaArc();
+        queueRunnable(() -> setCylinderDensityNative(aDensity, arc));
         if (mWindows != null) {
             mWindows.updateCurvedMode(false);
         }
@@ -2218,17 +2219,14 @@ public class VRBrowserActivity extends PlatformActivity implements WidgetManager
 
     @Keep
     @SuppressWarnings("unused")
-    private void moveWindowDistance(float aMeters) {
-        // Accumulated rather than applied from the distance the grab started at, so
-        // that the clamping below cannot wind up: an absolute value keeps growing past
-        // the end of the range and then has to be unwound before the window moves
-        // again. Reversing is still exact, as the increments telescope.
-        float range = Math.abs(WidgetPlacement.floatDimension(this, R.dimen.window_world_z_max)
-                - WidgetPlacement.floatDimension(this, R.dimen.window_world_z_min));
-        if (range <= 0)
+    private void moveWindowDistance(float aMeters, boolean reset) {
+        if (reset) {
+            mSettings.setWindowDistance(SettingsStore.WINDOW_DISTANCE_DEFAULT);
             return;
-        float distance = mSettings.getWindowDistance() + (aMeters * WINDOW_MOVE_GAIN) / range;
-        mSettings.setWindowDistance(Math.max(0.0f, Math.min(distance, 1.0f)));
+        }
+        float current = mSettings.getWindowDistance();
+        float next = WidgetPlacement.windowDistances(this).move(current, aMeters * WINDOW_MOVE_GAIN);
+        if (next != current) mSettings.setWindowDistance(next);
     }
 
     private boolean supportsCompositionLayers() {
@@ -2284,7 +2282,20 @@ public class VRBrowserActivity extends PlatformActivity implements WidgetManager
     private native void setControllersVisibleNative(boolean aVisible);
     private native void runCallbackNative(long aCallback);
     private native void deleteCallbackNative(long aCallback);
-    private native void setCylinderDensityNative(float aDensity);
+    private native void setCylinderDensityNative(float aDensity, float arc);
+    private native float getCinemaScaleNative();
+    private native void setCinemaScaleNative(float scale);
+
+    public void readCinemaScale(java.util.function.Consumer<Float> callback) {
+        queueRunnable(() -> {
+            float scale = getCinemaScaleNative();
+            runOnUiThread(() -> callback.accept(scale));
+        });
+    }
+
+    public void setCinemaScale(float scale) {
+        queueRunnable(() -> setCinemaScaleNative(scale));
+    }
     private native void setWebXRIntersitialStateNative(@WebXRInterstitialState int aState);
     private native void setIsServo(boolean aIsServo);
     private native void setPointerModeNative(@PointerMode int aMode);

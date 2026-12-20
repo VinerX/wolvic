@@ -1,0 +1,5 @@
+<resources>
+    <string name="distance_label">Расстояние до экрана (м)</string>
+    <string name="distance_keep">Оставить (%1$d с)</string>
+    <string name="distance_range">Введите расстояние от %1$.2f до %2$.2f м.</string>
+</resources>

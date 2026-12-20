@@ -938,6 +938,12 @@ DeviceDelegateOpenXR::SetReorientTransform(const vrb::Matrix& aMatrix) {
 void
 DeviceDelegateOpenXR::Reorient(const vrb::Matrix& transform, ReorientMode mode) {
   switch (mode) {
+    case ReorientMode::FREE_ROTATION: {
+      const auto pivot = GetHeadTransform().GetTranslation();
+      m.reorientMatrix = vrb::Matrix::Position(pivot).PostMultiply(transform)
+          .PostMultiply(vrb::Matrix::Position(-pivot));
+      break;
+    }
     case ReorientMode::SIX_DOF:
       m.reorientMatrix = DeviceUtils::CalculateReorientationMatrixOnHeadLock(transform, GetHeadTransform().GetTranslation());
       break;

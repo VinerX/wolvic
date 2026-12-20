@@ -75,7 +75,7 @@ const char* const kSetHandTrackingSupportedSignature = "(Z)V";
 const char* const kOnControllersAvailable = "onControllersAvailable";
 const char* const kOnControllersAvailableSignature = "()V";
 const char* const kMoveWindowDistance = "moveWindowDistance";
-const char* const kMoveWindowDistanceSignature = "(F)V";
+const char* const kMoveWindowDistanceSignature = "(FZ)V";
 const char* const kOnMaxCompositionLayersAvailableName = "onMaxCompositionLayersAvailable";
 const char* const kOnMaxCompositionLayersAvailableSignature = "(I)V";
 
@@ -492,9 +492,9 @@ VRBrowser::OnControllersAvailable() {
 }
 
 void
-VRBrowser::MoveWindowDistance(jfloat aMeters) {
+VRBrowser::MoveWindowDistance(jfloat aMeters, bool reset) {
     if (!ValidateMethodID(sEnv, sActivity, sMoveWindowDistance, __FUNCTION__)) { return; }
-    sEnv->CallVoidMethod(sActivity, sMoveWindowDistance, aMeters);
+    sEnv->CallVoidMethod(sActivity, sMoveWindowDistance, aMeters, static_cast<jboolean>(reset));
     CheckJNIException(sEnv, __FUNCTION__);
 }
 
