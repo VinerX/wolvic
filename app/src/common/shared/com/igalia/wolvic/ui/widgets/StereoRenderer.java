@@ -72,7 +72,7 @@ final class StereoRenderer implements AutoCloseable {
         glDeleteShader(shader);
     }
 
-    void draw(Bitmap image, ByteBuffer depth, DepthProfile profile, float strength, float plane, int quality) {
+    void draw(Bitmap image, ByteBuffer depth, DepthProfile profile, float strength, float plane, float foregroundGain, int quality) {
         glActiveTexture(GL_TEXTURE0);
         GLUtils.texImage2D(GL_TEXTURE_2D, 0, image, 0);
         glActiveTexture(GL_TEXTURE1);
@@ -81,6 +81,7 @@ final class StereoRenderer implements AutoCloseable {
                 0, GL_RED, GL_UNSIGNED_BYTE, depth);
         glUniform1f(glGetUniformLocation(program, "shift"), strength);
         glUniform1f(glGetUniformLocation(program, "plane"), plane);
+        glUniform1f(glGetUniformLocation(program, "foregroundGain"), foregroundGain);
         glUniform1i(glGetUniformLocation(program, "quality"), quality);
         glDrawArrays(GL_TRIANGLES, 0, 3);
         check(glGetError() == GL_NO_ERROR && eglSwapBuffers(display, surface));

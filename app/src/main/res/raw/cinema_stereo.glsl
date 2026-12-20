@@ -3,7 +3,7 @@ precision highp float;
 in vec2 uv;
 out vec4 pixel;
 uniform highp sampler2D imageTex, depthTex;
-uniform float shift, plane;
+uniform float shift, plane, foregroundGain;
 uniform int quality;
 
 float depthAt(vec2 p) {
@@ -11,7 +11,10 @@ float depthAt(vec2 p) {
 }
 
 float offset(float z, float stepX) {
-    return clamp((z - plane) * stepX, -.02, .02);
+    // Only expand the near half of the depth map. Keep the screen plane independent.
+    float nearDepth = max(0., 2. * z - 1.);
+    float boosted = z + .5 * foregroundGain * nearDepth * nearDepth;
+    return clamp((boosted - plane) * stepX, -.02, .02);
 }
 
 // Search the epipolar line for sources that project back to this output pixel.

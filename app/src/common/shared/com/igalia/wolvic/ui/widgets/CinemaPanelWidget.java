@@ -204,7 +204,10 @@ final class CinemaPanelWidget extends UIWidget {
             quality = new CinemaQuality(findViewById(R.id.quality_controls),
                     Math.round(settings.getWindowWidth() * target.getPlacement().textureScale),
                     this::restartStereo, () -> {
-                        if (stereo != null) stereo.convergence = quality.plane();
+                        if (stereo != null) {
+                            stereo.convergence = quality.plane();
+                            stereo.foregroundGain = quality.foregroundGain();
+                        }
                     }, mode -> {
                         if (stereo != null) stereo.quality = mode;
                     });
@@ -321,6 +324,7 @@ final class CinemaPanelWidget extends UIWidget {
             stopStereo();
             reportError.run();
         });
+        stereo.foregroundGain = quality.foregroundGain();
         stereo.start();
         updateDepthLabel();
     }

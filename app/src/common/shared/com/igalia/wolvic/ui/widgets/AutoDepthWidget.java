@@ -33,7 +33,7 @@ final class AutoDepthWidget extends UIWidget {
     private volatile boolean stopped;
     private boolean bound, added;
     private int pending;
-    volatile float strength, convergence;
+    volatile float strength, convergence, foregroundGain;
     volatile int quality;
 
     AutoDepthWidget(WindowWidget target, float amount, float plane, DepthProfile profile, Runnable onError) {
@@ -145,7 +145,7 @@ final class AutoDepthWidget extends UIWidget {
             ByteBuffer depth = stream.predict(frame);
             long received = SystemClock.elapsedRealtime();
             if (stopped) return;
-            renderer.draw(frame, depth, profile, strength, convergence, quality);
+            renderer.draw(frame, depth, profile, strength, convergence, foregroundGain, quality);
             long end = SystemClock.elapsedRealtime();
             timings.add(end, captured - begin, received - sent, end - begin);
             ui.post(() -> {

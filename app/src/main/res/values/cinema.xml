@@ -35,10 +35,11 @@
     <string name="stereo_cinema">Cinema</string>
     <string name="stereo_edges">Edges</string>
     <string name="stereo_stable">Stabilize</string>
+    <string name="stereo_foreground">Foreground · +%1$d%%</string>
     <string name="stereo_pop">Pop-out · %1$+d%%</string>
     <string name="stereo_behind">Behind</string>
     <string name="stereo_center">Neutral</string>
     <string name="stereo_front">Towards me</string>
     <string name="stereo_warning">3840 and Base are experimental. For lower latency try 392, Small and Fast.</string>
-    <string name="quality_guide">Browser width affects all windows after a full app restart. Try 1920 first. Auto restores the browser default.\n\nFor Auto 3D start with 518, Small and Balanced. Cinema checks more possible foreground positions. Edges refines outlines. Stabilize reduces flicker. Tap Small to switch to Base (slower).\n\nTowards me brings more of the scene in front of the screen. Adjust strength on the main panel.\n\nSelecting quality alone does not start transmission. Disable Auto 3D to stop it.</string>
+    <string name="quality_guide" formatted="false">Foreground boosts nearby objects in live Auto 3D. Reduce to 0% if you see distortion. Browser width affects all windows after a full app restart. Try 1920 first. Auto restores the browser default.\n\nFor Auto 3D start with 518, Small and Balanced. Cinema checks more possible foreground positions. Edges refines outlines. Stabilize reduces flicker. Tap Small to switch to Base (slower).\n\nTowards me brings more of the scene in front of the screen. Adjust strength on the main panel.\n\nSelecting quality alone does not start transmission. Disable Auto 3D to stop it.</string>
 </resources>
