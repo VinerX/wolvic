@@ -25,20 +25,26 @@ final class AutoDepthWidget extends UIWidget {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final HandlerThread thread = new HandlerThread(TAG);
     private final Handler worker;
-    private final DepthStream stream = new DepthStream();
+    private final DepthStream stream;
+    private final DepthProfile profile;
     private final StereoRenderer renderer = new StereoRenderer();
     private final Timings timings = new Timings();
     private final Runnable timeout = () -> fail(new IllegalStateException("Frame timeout"));
     private volatile boolean stopped;
     private boolean bound, added;
     private int pending;
-    volatile float strength;
+    volatile float strength, convergence;
+    volatile int quality;
 
-    AutoDepthWidget(WindowWidget target, float amount, Runnable onError) {
+    AutoDepthWidget(WindowWidget target, float amount, float plane, DepthProfile profile, Runnable onError) {
         super(target.getContext());
         window = target;
         error = onError;
         strength = amount;
+        convergence = plane;
+        this.profile = profile;
+        quality = profile.quality;
+        stream = new DepthStream(profile);
         session = target.getSession();
         uri = session.getCurrentUri();
         WidgetPlacement p = mWidgetPlacement;
@@ -70,7 +76,7 @@ final class AutoDepthWidget extends UIWidget {
             error.run();
             return;
         }
-        ui.postDelayed(timeout, 5000);
+        ui.postDelayed(timeout, 18000);
         worker.post(() -> {
             try {
                 stream.connect();
@@ -96,7 +102,7 @@ final class AutoDepthWidget extends UIWidget {
         worker.post(() -> {
             if (stopped) return;
             try {
-                renderer.open(surface, width, height);
+                renderer.open(getResources(), surface, width, height);
                 ui.post(() -> capture(firstDraw));
             } catch (Exception ex) { fail(ex); }
         });
@@ -139,7 +145,7 @@ final class AutoDepthWidget extends UIWidget {
             ByteBuffer depth = stream.predict(frame);
             long received = SystemClock.elapsedRealtime();
             if (stopped) return;
-            renderer.draw(frame, depth, strength);
+            renderer.draw(frame, depth, profile, strength, convergence, quality);
             long end = SystemClock.elapsedRealtime();
             timings.add(end, captured - begin, received - sent, end - begin);
             ui.post(() -> {

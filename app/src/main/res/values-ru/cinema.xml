@@ -20,4 +20,19 @@
     <string name="depth_strong">Сильнее</string>
     <string name="depth_status">Auto 3D · Глубина %1$d%% · %2$s · кадры на ПК по USB</string>
     <string name="depth_failed">Auto 3D отключён. Проверь сервер, USB и полноэкранный режим.</string>
+    <string name="cinema_quality">Качество</string>
+    <string name="surface_active">Браузер · ширина %1$d px · смена после перезапуска</string>
+    <string name="surface_map">Auto 3D · Карта глубины · USB на ПК</string>
+    <string name="surface_default">Авто</string>
+    <string name="stereo_fast">Быстро</string>
+    <string name="stereo_balanced">Баланс</string>
+    <string name="stereo_cinema">Кино</string>
+    <string name="stereo_edges">Контуры</string>
+    <string name="stereo_stable">Стабилизация</string>
+    <string name="stereo_pop">Выступание из экрана · %1$+d%%</string>
+    <string name="stereo_behind">Вглубь</string>
+    <string name="stereo_center">По центру</string>
+    <string name="stereo_front">На меня</string>
+    <string name="stereo_warning">3840 и Base — эксперимент. При задержках выбери 392, Small и «Быстро».</string>
+    <string name="quality_guide">Ширина всех окон меняется после полного перезапуска браузера. Попробуй 1920. Авто вернёт исходную настройку.\n\nДля Auto 3D начни с 518, Small и «Баланс». «Кино» точнее ищет границы перекрытий. «Контуры» уточняют края, «Стабилизация» уменьшает мерцание. Нажми Small для перехода на Base (медленнее).\n\n«На меня» выдвигает сцену вперёд. Сила объёма — на главной панели.\n\nВыбор качества сам по себе не запускает передачу. Чтобы остановить её, выключи Auto 3D.</string>
 </resources>

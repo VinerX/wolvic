@@ -287,6 +287,8 @@ public class WindowWidget extends UIWidget implements SessionChangeListener,
         aPlacement.worldWidth = WidgetPlacement.floatDimension(getContext(), R.dimen.window_world_width) *
                 (float)windowWidth / (float)SettingsStore.WINDOW_WIDTH_DEFAULT;
         aPlacement.density = getBrowserDensity();
+        Float browserScale = EngineProvider.INSTANCE.getWindowTextureScale();
+        if (browserScale != null) aPlacement.textureScale = browserScale;
         aPlacement.visible = true;
         aPlacement.cylinder = true;
         aPlacement.name = "Window";

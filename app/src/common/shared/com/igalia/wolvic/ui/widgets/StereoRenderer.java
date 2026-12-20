@@ -8,7 +8,12 @@ import android.opengl.EGLSurface;
 import android.opengl.GLUtils;
 import android.view.Surface;
 
+import android.content.res.Resources;
+
+import com.igalia.wolvic.R;
+
 import java.nio.ByteBuffer;
+import java.util.Scanner;
 import static android.opengl.EGL14.*;
 import static android.opengl.GLES30.*;
 
@@ -17,22 +22,13 @@ final class StereoRenderer implements AutoCloseable {
             "#version 300 es\n" +
             "out vec2 uv; void main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);" +
             "uv=vec2(p.x,1.0-p.y); gl_Position=vec4(p*2.0-1.0,0.,1.); }";
-    private static final String FRAGMENT =
-            "#version 300 es\nprecision highp float; in vec2 uv; out vec4 pixel;" +
-            "uniform sampler2D imageTex, depthTex; uniform float shift;" +
-            "void main(){ vec2 p=vec2(fract(uv.x*2.),uv.y);" +
-            "float eye=uv.x<0.5 ? -1. : 1.;" +
-            "float z=texture(depthTex,p).r-0.5;" +
-            "float edge=smoothstep(0.,0.035,min(p.x,1.-p.x));" +
-            "p.x+=eye*shift*z*edge; pixel=vec4(texture(imageTex,p).rgb,1.); }";
-
     private final EGLDisplay display = eglGetDisplay(EGL_DEFAULT_DISPLAY);
     private EGLSurface surface = EGL_NO_SURFACE;
     private EGLContext context = EGL_NO_CONTEXT;
     private final int[] textures = new int[2];
     private int program;
 
-    void open(Surface target, int width, int height) {
+    void open(Resources resources, Surface target, int width, int height) {
         check(eglInitialize(display, null, 0, null, 0));
         EGLConfig[] configs = new EGLConfig[1];
         int[] attrs = {EGL_RENDERABLE_TYPE, 0x40, EGL_SURFACE_TYPE, EGL_WINDOW_BIT,
@@ -45,7 +41,9 @@ final class StereoRenderer implements AutoCloseable {
         glViewport(0, 0, width, height);
         program = glCreateProgram();
         attach(GL_VERTEX_SHADER, VERTEX);
-        attach(GL_FRAGMENT_SHADER, FRAGMENT);
+        try (Scanner source = new Scanner(resources.openRawResource(R.raw.cinema_stereo), "UTF-8")) {
+            attach(GL_FRAGMENT_SHADER, source.useDelimiter("\\A").next());
+        }
         glLinkProgram(program);
         int[] status = new int[1];
         glGetProgramiv(program, GL_LINK_STATUS, status, 0);
@@ -74,13 +72,16 @@ final class StereoRenderer implements AutoCloseable {
         glDeleteShader(shader);
     }
 
-    void draw(Bitmap image, ByteBuffer depth, float strength) {
+    void draw(Bitmap image, ByteBuffer depth, DepthProfile profile, float strength, float plane, int quality) {
         glActiveTexture(GL_TEXTURE0);
         GLUtils.texImage2D(GL_TEXTURE_2D, 0, image, 0);
         glActiveTexture(GL_TEXTURE1);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, DepthStream.WIDTH, DepthStream.HEIGHT,
+        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, profile.width, profile.height,
                 0, GL_RED, GL_UNSIGNED_BYTE, depth);
         glUniform1f(glGetUniformLocation(program, "shift"), strength);
+        glUniform1f(glGetUniformLocation(program, "plane"), plane);
+        glUniform1i(glGetUniformLocation(program, "quality"), quality);
         glDrawArrays(GL_TRIANGLES, 0, 3);
         check(glGetError() == GL_NO_ERROR && eglSwapBuffers(display, surface));
     }

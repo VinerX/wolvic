@@ -1,4 +1,5 @@
 <resources>
+    <color name="cinema_label">#B9E9FF</color>
     <style name="CinemaButton" parent="@android:style/Widget.Material.Button">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_weight">1</item>
@@ -12,7 +13,7 @@
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">38dp</item>
         <item name="android:gravity">center_vertical</item>
-        <item name="android:textColor">#B9E9FF</item>
+        <item name="android:textColor">@color/cinema_label</item>
         <item name="android:textSize">18sp</item>
     </style>
 </resources>

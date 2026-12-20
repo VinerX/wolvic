@@ -10,9 +10,15 @@
         <TextView android:layout_width="0dp" android:layout_weight="1"
             android:layout_height="wrap_content" android:text="@string/cinema_title"
             android:textSize="24sp" android:textStyle="bold" android:textColor="#FFFFFF"/>
+        <Button android:id="@+id/cinema_quality" style="@style/CinemaButton"
+            android:layout_width="140dp" android:layout_weight="0" android:text="@string/cinema_quality"/>
         <Button android:id="@+id/cinema_help" style="@style/CinemaButton"
             android:layout_width="164dp" android:layout_weight="0" android:text="@string/cinema_help"/>
     </LinearLayout>
+
+    <LinearLayout android:id="@+id/quality_controls" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical"
+        android:visibility="gone" android:gravity="center_vertical"/>
 
     <TextView android:id="@+id/cinema_guide" android:layout_width="match_parent"
         android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical"

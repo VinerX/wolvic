@@ -6,6 +6,7 @@ package com.igalia.wolvic.browser.engine
 
 import android.content.Context
 import com.igalia.wolvic.BuildConfig
+import com.igalia.wolvic.browser.CinemaSettings
 import com.igalia.wolvic.browser.SettingsStore
 import com.igalia.wolvic.utils.DeviceType
 import com.igalia.wolvic.browser.api.WContentBlocking
@@ -17,6 +18,10 @@ import com.igalia.wolvic.browser.content.TrackingProtectionStore
 import mozilla.components.concept.fetch.Client
 
 object EngineProvider {
+
+    // Gecko caches the reported screen for the lifetime of the runtime.
+    var windowTextureScale: Float? = null
+        private set
 
     private var runtime: WRuntime? = null
     private var client: Client? = null
@@ -42,7 +47,14 @@ object EngineProvider {
             // the browser surface at its configured size when entering fullscreen.
             val useWindow = DeviceType.isOculus6DOFBuild() && BuildConfig.FLAVOR_backend == "gecko"
             if (useWindow) {
-                val textureScale = settingsStore.displayDpi / 100f
+                val cinemaWidth = CinemaSettings(context).surfaceWidth()
+                val defaultScale = settingsStore.displayDpi / 100f
+                val textureScale = if (cinemaWidth == 0) defaultScale
+                    else cinemaWidth.toFloat() / settingsStore.windowWidth
+                windowTextureScale = textureScale
+                if (cinemaWidth != 0) {
+                    builder.displayDensityOverride(settingsStore.displayDensity * textureScale / defaultScale)
+                }
                 builder.screenSizeOverride(
                     kotlin.math.ceil(settingsStore.windowWidth * textureScale).toInt(),
                     kotlin.math.ceil(settingsStore.windowHeight * textureScale).toInt()

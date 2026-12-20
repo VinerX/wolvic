@@ -18,6 +18,8 @@ final class CinemaPanelWidget extends UIWidget {
     private final VRBrowserActivity activity;
     private final SettingsStore settings;
     private final SeekBar scale, arc, depth;
+    private CinemaQuality quality;
+    private boolean advanced;
     private final Map<Integer, Button> scalePresets = new HashMap<>();
     private final Map<Integer, Button> arcPresets = new HashMap<>();
     private final Map<Integer, Button> depthPresets = new HashMap<>();
@@ -54,6 +56,10 @@ final class CinemaPanelWidget extends UIWidget {
         depthPreset(R.id.depth_soft, DepthStrength.SUBTLE);
         depthPreset(R.id.depth_normal, DepthStrength.STANDARD);
         depthPreset(R.id.depth_strong, DepthStrength.STRONG);
+        findViewById(R.id.cinema_quality).setOnClickListener(v -> {
+            advanced = !advanced;
+            showGuide(false);
+        });
         findViewById(R.id.cinema_help).setOnClickListener(v ->
                 showGuide(findViewById(R.id.cinema_guide).getVisibility() != VISIBLE));
         findViewById(R.id.cinema_done).setOnClickListener(v -> onDismiss());
@@ -64,6 +70,7 @@ final class CinemaPanelWidget extends UIWidget {
         });
         findViewById(R.id.cinema_reset).setOnClickListener(v -> {
             stopStereo();
+            quality.reset();
             setDepth(DepthStrength.STANDARD);
             setScale(1);
             setArc(0);
@@ -101,9 +108,16 @@ final class CinemaPanelWidget extends UIWidget {
     }
 
     private void showGuide(boolean guide) {
-        findViewById(R.id.cinema_guide).setVisibility(guide ? VISIBLE : GONE);
-        findViewById(R.id.depth_options).setVisibility(!guide && window.canStreamDepth() ? VISIBLE : GONE);
-        findViewById(R.id.cinema_controls).setVisibility(guide ? GONE : VISIBLE);
+        TextView instructions = findViewById(R.id.cinema_guide);
+        instructions.setText(advanced ? R.string.quality_guide : R.string.cinema_guide);
+        instructions.setVisibility(guide ? VISIBLE : GONE);
+        Button options = findViewById(R.id.cinema_quality);
+        options.setSelected(advanced);
+        options.setText(advanced ? R.string.cinema_back : R.string.cinema_quality);
+        options.setVisibility(guide ? INVISIBLE : VISIBLE);
+        findViewById(R.id.quality_controls).setVisibility(advanced && !guide ? VISIBLE : GONE);
+        findViewById(R.id.depth_options).setVisibility(!guide && !advanced && window.canStreamDepth() ? VISIBLE : GONE);
+        findViewById(R.id.cinema_controls).setVisibility(guide || advanced ? GONE : VISIBLE);
         ((Button) findViewById(R.id.cinema_help)).setText(guide ? R.string.cinema_back : R.string.cinema_help);
     }
 
@@ -119,6 +133,16 @@ final class CinemaPanelWidget extends UIWidget {
     void open(WindowWidget target) {
         if (isVisible()) return;
         window = target;
+        advanced = false;
+        if (quality == null) {
+            quality = new CinemaQuality(findViewById(R.id.quality_controls),
+                    Math.round(settings.getWindowWidth() * target.getPlacement().textureScale),
+                    this::restartStereo, () -> {
+                        if (stereo != null) stereo.convergence = quality.plane();
+                    }, mode -> {
+                        if (stereo != null) stereo.quality = mode;
+                    });
+        }
         updateDepthLabel();
         mWidgetPlacement.parentHandle = target.getHandle();
         float distance = -WidgetPlacement.getWindowWorldZ(activity);
@@ -195,9 +219,15 @@ final class CinemaPanelWidget extends UIWidget {
         if (stereo == null) enableStereo();
     }
 
+    private void restartStereo() {
+        if (stereo == null) return;
+        stopStereo();
+        enableStereo();
+    }
+
     private void enableStereo() {
         float shift = DepthStrength.shift(DepthStrength.percent(depth.getProgress()));
-        stereo = new AutoDepthWidget(window, shift, () -> {
+        stereo = new AutoDepthWidget(window, shift, quality.plane(), quality.profile(), () -> {
             stopStereo();
             reportError.run();
         });

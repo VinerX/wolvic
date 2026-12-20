@@ -22,7 +22,7 @@ try {
         if ($client.Connected) {
             $stream = $client.GetStream()
             $stream.ReadTimeout = 1500
-            $hello = [Text.Encoding]::ASCII.GetBytes('W3D1')
+            $hello = [Text.Encoding]::ASCII.GetBytes('W3D2')
             $stream.Write($hello, 0, 4)
             foreach ($byte in $hello) {
                 if ($stream.ReadByte() -ne $byte) { throw 'Unexpected server on port 49178.' }

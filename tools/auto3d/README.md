@@ -16,12 +16,36 @@ Supply absolute paths if necessary. Use -Serial to choose a headset. Wait for th
 
 4. In Wolvic, open the player fullscreen. Open Size and curve and press Enable or choose Subtle (50%), Standard (100%) or Strong (200%). The depth slider adjusts disparity in 5% steps up to 300%. The last strength is saved locally. Moving the slider while disabled only changes the saved setting. Select Disable to return to 2D. Leaving fullscreen also turns off the effect. Switching between flat and curved surfaces requires re-enabling it.
 
+## Quality panel
+
+Restart the PC server after upgrading from W3D1. The updated server still accepts older clients.
+For the optional Base profile, put config.json and model.safetensors from
+[Depth Anything V2 Base](https://huggingface.co/depth-anything/Depth-Anything-V2-Base-hf/tree/b1958afc87fb45a9e3746cb387596094de553ed8)
+in tools/auto3d/model/base. Base is licensed CC BY-NC 4.0. No weights are bundled.
+
+Browser width applies to all Quest Gecko windows after a full process restart. Auto preserves
+the existing DPI setting. The other options target 1280, 1920, 2560 or 3840 pixels at the
+configured window size. Try 1920 first. Higher values increase memory and rendering costs.
+The stereo output remains 1920 pixels per eye.
+
+Depth profiles are 392×224, 518×294 (default), 686×392 and 896×504. Start with Small,
+Balanced, Edges and Stabilize. Switching size, filters or model reconnects an active stream.
+Strength, pop-out and rendering mode change live. Positive pop-out places more of the scene
+in front of the virtual screen. The shader limits each eye offset to 2% of its texture width.
+Balanced and Cinema check multiple source positions for occlusion and sample nearby background
+when no candidate projects to the output pixel. Missing detail can still cause artifacts.
+
 ## Data flow and limits
 
-The user enables processing for the active fullscreen session. The source is the rendered browser page, including any visible controls or subtitles. Only enable it for content you intend to share with your PC. The client excludes private sessions and detected DRM, and checks session identity, focus and URL on capture. It sends raw 392 × 224 RGBA samples to the ADB abstract socket wolvic_auto3d. ADB forwards to 127.0.0.1 port 49178. The server accepts one connection, replies with one byte per depth sample and logs aggregate timings. No frame files are created. Use a trusted computer. The W3D1 handshake checks protocol compatibility and does not authenticate the computer.
+The user enables processing for the active fullscreen session. The source is the rendered browser page, including any visible controls or subtitles. Only enable it for content you intend to share with your PC. The client excludes private sessions and detected DRM, and checks session identity, focus and URL on capture. It sends raw RGBA samples at the selected depth resolution to the ADB abstract socket wolvic_auto3d. ADB forwards to 127.0.0.1 port 49178. The server accepts one connection, replies with one byte per depth sample and logs aggregate timings. No frame files are created. Use a trusted computer. The W3D2 handshake checks protocol compatibility and does not authenticate the computer.
 
-The model runs at a fixed shape via CUDA Graphs. A smoothed depth range limits changes across frames. The renderer applies opposite horizontal displacements to the same captured bitmap and submits an SBS layer with per-eye crops. Input stays on the original window. The stereo texture is 3840 × 1080 for 16:9 video. Source sharpness depends on the Gecko surface. The prototype targets 30 updates per second and does not adjust audio timing or reconstruct occluded areas. Fine edges, rapid motion and cuts can cause artifacts.
+The model uses a CUDA graph for the active size. A smoothed depth range limits changes across frames. The renderer applies opposite horizontal displacements to the same captured bitmap and submits an SBS layer with per-eye crops. Input stays on the original window. The stereo texture is 3840 × 1080 for 16:9 video. Source sharpness depends on the Gecko surface. The prototype targets 30 updates per second and does not adjust audio timing or reconstruct occluded areas. Fine edges, rapid motion and cuts can cause artifacts.
 
 ## Checks
+
+Run test_refine.py for synthetic edge, motion and scene-cut checks. Run benchmark.py --base
+to test both models over local TCP with synthetic input. The optional --upscale switch
+requires Spandrel and WOLVIC_UPSCALER pointing to the verified realesr-animevideov3.pth.
+This PC-only test is separate from the streaming server and browser.
 
 Run verify.py without a headset streaming to check the local request and response path. Run depth.py with a 120-frame or longer test video in build/quest-review/marker.mp4 to benchmark the model. The first 20 iterations warm up the GPU. Use adb logcat -s AutoDepth:I for timing summaries. Times end when the app submits a stereo buffer and exclude display scanout.

@@ -1,4 +1,4 @@
-"""Local Depth Anything V2 Small inference. No dynamic model code or network access."""
+"""Local Depth Anything V2 inference. No dynamic model code or network access."""
 from pathlib import Path
 import hashlib
 import time
@@ -14,11 +14,16 @@ HASH = '3152477ce0d8d6978d76b995120de97cb5b928701fd0f817769f59e249a16b70'
 
 
 class Depth:
-    def __init__(self):
-        if hashlib.sha256((MODEL / 'model.safetensors').read_bytes()).hexdigest() != HASH:
-            raise ValueError("Unexpected Small model weights")
+    def __init__(self, base=False):
+        folder = MODEL / 'base' if base else MODEL
+        if base and hashlib.sha256((folder / 'config.json').read_bytes()).hexdigest() != (
+                '1f616484953fbbddcc14da69ab81ef834fd58c11be04fa2f2eecf5696b2f7389'):
+            raise ValueError("Unexpected Base configuration")
+        expected = '9996d15c334d264cfcc29f4318d7d3789a006ecc444782c2fb82f7eaa1acb8bf' if base else HASH
+        if hashlib.sha256((folder / 'model.safetensors').read_bytes()).hexdigest() != expected:
+            raise ValueError("Unexpected depth model weights")
         self.model = DepthAnythingForDepthEstimation.from_pretrained(
-            MODEL, local_files_only=True, use_safetensors=True, dtype=torch.float16
+            folder, local_files_only=True, use_safetensors=True, dtype=torch.float16
         ).to('cuda').eval()
         self.graph = None
         self.mean = torch.tensor([.485, .456, .406], device='cuda', dtype=torch.float16)
@@ -27,6 +32,7 @@ class Depth:
     @torch.inference_mode()
     def predict(self, rgb):
         if self.graph is None or self.input.shape != rgb.shape:
+            self.graph = None
             self.input = torch.empty(rgb.shape, dtype=torch.uint8, device='cuda')
             self.input.copy_(torch.from_numpy(rgb))
             stream = torch.cuda.Stream()
