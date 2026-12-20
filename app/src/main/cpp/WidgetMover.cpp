@@ -20,7 +20,7 @@ struct WidgetMover::State {
   int attachedController;
   vrb::Vector initialPoint;
   vrb::Vector anchorPoint;
-  vrb::Matrix initialTransform;
+  vrb::Matrix worldToPanel;
   WidgetPlacementPtr initialPlacement;
   WidgetPlacementPtr movePlacement;
   WidgetMoveBehaviour moveBehaviour;
@@ -147,6 +147,19 @@ WidgetMover::HandleMove(const vrb::Vector& aStart, const vrb::Vector& aDirection
   delta.x() = hitPoint.x() - m.initialPoint.x();
   delta.y() = hitPoint.y() - m.initialPoint.y();
 
+  if (m.moveBehaviour == WidgetMoveBehaviour::PANEL) {
+    // Keep the grab point in the original panel plane even on a tilted parent.
+    const auto local = m.worldToPanel.MultiplyDirection(delta);
+    float width, height;
+    m.widget->GetWorldSize(width, height);
+    auto& offset = m.movePlacement->translation;
+    const auto& start = m.initialPlacement->translation;
+    const float units = WidgetPlacement::kWorldDPIRatio;
+    offset.x() = fmax(-width, fmin(width, start.x() * units + local.x())) / units;
+    offset.y() = fmax(-height, fmin(height, start.y() * units + local.y())) / units;
+    m.endDelta = offset - start;
+    return m.movePlacement;
+  }
   if (m.moveBehaviour == WidgetMoveBehaviour::KEYBOARD) {
     return m.HandleKeyboardMove(delta);
   } else {
@@ -187,7 +200,9 @@ WidgetMover::StartMoving(const WidgetPtr& aWidget, const WidgetPtr& aParentWidge
   m.widget = aWidget;
   m.parentWidget = aParentWidget;
   m.attachedController = aControllerIndex;
-  m.initialTransform = aWidget->GetTransform();
+  if (aMoveBehaviour == static_cast<int32_t>(WidgetMoveBehaviour::PANEL)) {
+    m.worldToPanel = aWidget->GetTransformNode()->GetWorldTransform().AfineInverse();
+  }
   m.anchorPoint = aAnchorPoint;
   m.initialPlacement = aWidget->GetPlacement();
   m.movePlacement = WidgetPlacement::Create(*m.initialPlacement);

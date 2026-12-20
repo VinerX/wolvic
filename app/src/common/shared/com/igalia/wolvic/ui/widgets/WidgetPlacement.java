@@ -48,6 +48,7 @@ public class WidgetPlacement {
     public float worldWidth = -1.0f;
     public boolean cinemaScreen;
     public boolean stereoOverlay;
+    public boolean followParentCurvature = true;
     public float anchorX = 0.5f;
     public float anchorY = 0.5f;
     public float translationX;
@@ -101,6 +102,7 @@ public class WidgetPlacement {
         this.worldWidth = w.worldWidth;
         this.cinemaScreen = w.cinemaScreen;
         this.stereoOverlay = w.stereoOverlay;
+        this.followParentCurvature = w.followParentCurvature;
         this.anchorX = w.anchorX;
         this.anchorY = w.anchorY;
         this.translationX = w.translationX;

@@ -692,7 +692,7 @@ void Widget::LayoutQuadWithCylinderParent(const WidgetPtr& aParent) {
     return;
   }
   CylinderPtr cylinder = aParent->GetCylinder();
-  if (cylinder) {
+  if (cylinder && m.placement->followParentCurvature) {
     // The widget is flat and the parent is a cylinder.
     // Adjust the widget rotation based on the parent cylinder
     // e.g. rotate the tray based on the parent cylindrical window.
@@ -707,10 +707,7 @@ void Widget::LayoutQuadWithCylinderParent(const WidgetPtr& aParent) {
       m.transformContainer->SetTransform(vrb::Matrix::Identity());
     }
   } else {
-    // The widget is flat and the parent is flat. Copy the parent transformContainer matrix (used for cylinder rotations)
-    // because the parent widget can still be recursively rotated based on a parent cylinder.
-    // e.g. Place the tray tooltips on the correct tray position which may be rotated based on the
-    // parent cylindrical window.
+    // Inherit the parent plane, including rotations inherited from its own ancestors.
     m.transformContainer->SetTransform(aParent->m.transformContainer->GetTransform());
   }
   m.UpdateResizerTransform();

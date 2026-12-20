@@ -1,4 +1,10 @@
 <resources>
+    <string name="cinema_drag">Перетащить меню</string>
+    <string name="cinema_repeat">Повтор</string>
+    <string name="cinema_repeat_on">Повтор вкл.</string>
+    <string name="cinema_repeat_off">Повтор выкл.</string>
+    <string name="cinema_repeat_unavailable">Недоступно</string>
+    <string name="cinema_center">В центр</string>
     <string name="cinema_title">Размер и изгиб</string>
     <string name="cinema_scale">Размер экрана · ×%1$.2f</string>
     <string name="cinema_arc">Изгиб · %1$d°</string>
@@ -10,7 +16,7 @@
     <string name="cinema_reset">Сброс</string>
     <string name="cinema_done">Готово</string>
     <string name="cinema_frame">Рамка вручную</string>
-    <string name="cinema_guide" formatted="false">В полном экране запусти сервер на ПК и подключи USB. Нажми «Включить» или выбери режим. Ползунок меняет глубину сразу. Обычно — 100%, максимум — 300%. При выходе 3D отключится.\n\nВыбери размер или потяни ползунок. При 180° экран образует полукруг. Ручная подгонка рамки сбрасывает масштаб.\n\nПравый хват + правый стик   ↔ размер   ↕ дистанция\nЛевый хват + левый стик   ↔ поворот   ↕ наклон\nЛевый хват + правый стик   ↔ крен\nОба хвата на 1 секунду сбросят масштаб, дистанцию и поворот.</string>
+    <string name="cinema_guide" formatted="false">«Повтор» зациклит текущий ролик в полном экране. Зажми курок на верхней белой полоске и передвинь меню. «В центр» вернёт панель.\n\nВ полном экране запусти сервер на ПК и подключи USB. Нажми «Включить» или выбери режим. Ползунок меняет глубину сразу. Обычно — 100%, максимум — 300%. При выходе 3D отключится.\n\nВыбери размер или потяни ползунок. При 180° экран образует полукруг. Ручная подгонка рамки сбрасывает масштаб.\n\nПравый хват + правый стик   ↔ размер   ↕ дистанция\nЛевый хват + левый стик   ↔ поворот   ↕ наклон\nЛевый хват + правый стик   ↔ крен\nОба хвата на 1 секунду сбросят масштаб, дистанцию и поворот.</string>
     <string name="depth_off">Выкл.</string>
     <string name="depth_soft">Мягко</string>
     <string name="depth_normal">Обычно</string>

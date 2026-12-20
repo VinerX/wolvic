@@ -41,6 +41,11 @@ public class SessionImpl implements WSession {
     private PageZoomController mPageZoomController;
     private VideoSourceController videoSources;
 
+    @Override public void fullscreenLoop(boolean toggle, java.util.function.Consumer<Boolean> callback) {
+        if (videoSources == null) callback.accept(null);
+        else videoSources.fullscreenLoop(this, toggle, callback);
+    }
+
     @Override public void resolveFullscreenVideo(java.util.function.Consumer<String> callback) {
         if (videoSources == null) callback.accept(null);
         else videoSources.resolve(this, callback);

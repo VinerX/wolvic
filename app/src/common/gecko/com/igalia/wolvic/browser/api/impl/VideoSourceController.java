@@ -44,26 +44,40 @@ final class VideoSourceController {
         Frames frames = sessions.remove(session);
         if (frames == null) return;
         if (extension != null) register(session, null);
-        frames.finish(null);
+        frames.cancelAll();
     }
 
     void resolve(SessionImpl session, Consumer<String> callback) {
+        request(session, "source", reply -> {
+            String source = reply == null ? "" : reply.optString("source");
+            callback.accept(source.startsWith("https://") && source.length() <= 8192 ? source : null);
+        });
+    }
+
+    void fullscreenLoop(SessionImpl session, boolean toggle, Consumer<Boolean> callback) {
+        request(session, toggle ? "toggleLoop" : "loopState", reply -> {
+            Object value = reply == null ? null : reply.opt("loop");
+            callback.accept(value instanceof Boolean ? (Boolean) value : null);
+        });
+    }
+
+    private void request(SessionImpl session, String action, Consumer<JSONObject> callback) {
         Frames frames = sessions.get(session);
-        if (frames == null || frames.ports.isEmpty() || frames.pending != null) {
+        if (frames == null || frames.ports.isEmpty()) {
             callback.accept(null);
             return;
         }
-        frames.pending = callback;
         int request = ++frames.serial;
+        frames.pending.put(request, callback);
         JSONObject message = new JSONObject();
         try {
-            message.put("request", request);
+            message.put("request", request).put("action", action);
         } catch (JSONException e) {
-            frames.finish(null);
+            frames.finish(request, null);
             return;
         }
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
-            if (request == frames.serial) frames.finish(null);
+            frames.finish(request, null);
         }, 1800);
         for (WebExtension.Port port : new ArrayList<>(frames.ports)) {
             try {
@@ -76,7 +90,7 @@ final class VideoSourceController {
 
     private static final class Frames implements WebExtension.MessageDelegate, WebExtension.PortDelegate {
         final Set<WebExtension.Port> ports = new HashSet<>();
-        Consumer<String> pending;
+        final Map<Integer, Consumer<JSONObject>> pending = new HashMap<>();
         int serial;
 
         @Override public void onConnect(@NonNull WebExtension.Port port) {
@@ -89,17 +103,18 @@ final class VideoSourceController {
         }
 
         @Override public void onPortMessage(@NonNull Object data, @NonNull WebExtension.Port port) {
-            if (pending == null || !ports.contains(port) || !(data instanceof JSONObject)) return;
+            if (!ports.contains(port) || !(data instanceof JSONObject)) return;
             JSONObject reply = (JSONObject) data;
-            if (reply.optInt("request", -1) != serial) return;
-            String source = reply.optString("source");
-            if (source.startsWith("https://") && source.length() <= 8192) finish(source);
+            finish(reply.optInt("request", -1), reply);
         }
 
-        void finish(String source) {
-            Consumer<String> callback = pending;
-            pending = null;
-            if (callback != null) callback.accept(source);
+        void finish(int request, JSONObject reply) {
+            Consumer<JSONObject> callback = pending.remove(request);
+            if (callback != null) callback.accept(reply);
+        }
+
+        void cancelAll() {
+            for (int request : new ArrayList<>(pending.keySet())) finish(request, null);
         }
     }
 }

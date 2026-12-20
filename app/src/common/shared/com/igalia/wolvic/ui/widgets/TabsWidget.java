@@ -64,9 +64,16 @@ public class TabsWidget extends UIDialog {
         aPlacement.parentAnchorY = 1.0f;
         aPlacement.anchorX = 0.5f;
         aPlacement.anchorY = 0.0f;
-        // Undo the rotation of the parent widget (tray).
-        aPlacement.rotationAxisX = 1.0f;
-        aPlacement.rotation = (float) Math.toRadians(45);
+        aPlacement.layerPriority = 1;
+    }
+
+    void attachToTray(TrayWidget tray) {
+        WidgetPlacement parent = tray.getPlacement();
+        mWidgetPlacement.parentHandle = tray.getHandle();
+        mWidgetPlacement.rotationAxisX = parent.rotationAxisX;
+        mWidgetPlacement.rotationAxisY = parent.rotationAxisY;
+        mWidgetPlacement.rotationAxisZ = parent.rotationAxisZ;
+        mWidgetPlacement.rotation = -parent.rotation;
     }
 
     private void initialize() {

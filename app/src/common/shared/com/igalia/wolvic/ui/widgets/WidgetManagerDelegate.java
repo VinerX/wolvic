@@ -47,11 +47,12 @@ public interface WidgetManagerDelegate {
     float DEFAULT_NO_DIM_BRIGHTNESS = 1.0f;
 
 
-    @IntDef(value = { WIDGET_MOVE_BEHAVIOUR_GENERAL, WIDGET_MOVE_BEHAVIOUR_KEYBOARD, WIDGET_MOVE_BEHAVIOUR_WINDOW})
+    @IntDef(value = { WIDGET_MOVE_BEHAVIOUR_GENERAL, WIDGET_MOVE_BEHAVIOUR_KEYBOARD, WIDGET_MOVE_BEHAVIOUR_WINDOW, WIDGET_MOVE_BEHAVIOUR_PANEL})
     public @interface WidgetMoveBehaviourFlags {}
     public static final int WIDGET_MOVE_BEHAVIOUR_GENERAL = 0;
     public static final int WIDGET_MOVE_BEHAVIOUR_KEYBOARD = 1;
     public static final int WIDGET_MOVE_BEHAVIOUR_WINDOW = 2;
+    public static final int WIDGET_MOVE_BEHAVIOUR_PANEL = 3;
 
     @IntDef(value = { WEBXR_INTERSTITIAL_FORCED, WEBXR_INTERSTITIAL_ALLOW_DISMISS, WEBXR_INTERSTITIAL_HIDDEN})
     @interface WebXRInterstitialState {}

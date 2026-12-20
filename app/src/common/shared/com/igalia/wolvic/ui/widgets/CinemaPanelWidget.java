@@ -1,5 +1,6 @@
 package com.igalia.wolvic.ui.widgets;
 
+import android.view.MotionEvent;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
@@ -30,7 +31,9 @@ final class CinemaPanelWidget extends UIWidget {
     private AutoDepthWidget stereo;
     private final Runnable reportError;
     private int revision;
-    private boolean dragging;
+    private int loopRequest;
+    private final Button repeat;
+    private boolean dragging, movingPanel;
 
     CinemaPanelWidget(VRBrowserActivity context, Runnable manualResize, Runnable onError) {
         super(context);
@@ -38,6 +41,26 @@ final class CinemaPanelWidget extends UIWidget {
         reportError = onError;
         settings = SettingsStore.getInstance(context);
         inflate(context, R.layout.cinema_panel, this);
+        findViewById(R.id.cinema_grip).setOnTouchListener((grip, event) -> {
+            switch (event.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    movingPanel = true;
+                    grip.setPressed(true);
+                    mWidgetManager.startWidgetMove(this, WidgetManagerDelegate.WIDGET_MOVE_BEHAVIOUR_PANEL);
+                    break;
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    finishPanelMove();
+                    break;
+            }
+            return true;
+        });
+        findViewById(R.id.cinema_center).setOnClickListener(v -> {
+            centerPanel();
+            mWidgetManager.updateWidget(this);
+        });
+        repeat = findViewById(R.id.cinema_repeat);
+        repeat.setOnClickListener(v -> updateLoop(true));
         scale = findViewById(R.id.cinema_scale_slider);
         arc = findViewById(R.id.cinema_arc_slider);
         configure(scale, 55, i -> setScale((i + 5) / 10f));
@@ -88,6 +111,18 @@ final class CinemaPanelWidget extends UIWidget {
             setScale(1);
             setArc(0);
         });
+    }
+
+    private void centerPanel() {
+        mWidgetPlacement.translationX = 0;
+        mWidgetPlacement.translationY = 0;
+    }
+
+    private void finishPanelMove() {
+        if (!movingPanel) return;
+        movingPanel = false;
+        findViewById(R.id.cinema_grip).setPressed(false);
+        mWidgetManager.finishWidgetMove();
     }
 
     private void configure(SeekBar bar, int max, IntConsumer change) {
@@ -152,7 +187,8 @@ final class CinemaPanelWidget extends UIWidget {
     @Override
     protected void initializeWidgetPlacement(WidgetPlacement p) {
         p.width = 640;
-        p.height = 578;
+        p.height = 626;
+        p.followParentCurvature = false;
         p.visible = false;
         p.cylinder = false;
         p.layerPriority = 1;
@@ -161,6 +197,8 @@ final class CinemaPanelWidget extends UIWidget {
     void open(WindowWidget target) {
         if (isVisible()) return;
         window = target;
+        updateLoop(false);
+        centerPanel();
         page = Page.HOME;
         if (quality == null) {
             quality = new CinemaQuality(findViewById(R.id.quality_controls),
@@ -182,8 +220,30 @@ final class CinemaPanelWidget extends UIWidget {
         refreshScale();
     }
 
+    private void updateLoop(boolean toggle) {
+        int request = ++loopRequest;
+        if (!window.isFullScreen() || window.getSession().isPrivateMode()
+                || window.getSession().getWSession() == null) {
+            repeat.setVisibility(INVISIBLE);
+            return;
+        }
+        repeat.setVisibility(VISIBLE);
+        repeat.setEnabled(false);
+        repeat.setSelected(false);
+        repeat.setText(R.string.cinema_repeat);
+        window.getSession().getWSession().fullscreenLoop(toggle, enabled -> {
+            if (request != loopRequest) return;
+            repeat.setEnabled(true);
+            repeat.setSelected(Boolean.TRUE.equals(enabled));
+            repeat.setText(enabled == null ? R.string.cinema_repeat_unavailable
+                    : enabled ? R.string.cinema_repeat_on : R.string.cinema_repeat_off);
+        });
+    }
+
     @Override
     public void hide(int flags) {
+        loopRequest++;
+        finishPanelMove();
         revision++;
         dragging = false;
         downloads.display(null);

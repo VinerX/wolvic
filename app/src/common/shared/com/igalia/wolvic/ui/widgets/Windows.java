@@ -1234,7 +1234,7 @@ public class Windows implements TrayListener, TopBarWidget.Delegate, TitleBarWid
             mTabsWidget.setTabDelegate(this);
         }
 
-        mTabsWidget.getPlacement().parentHandle = mWidgetManager.getTray().getHandle();
+        mTabsWidget.attachToTray(mWidgetManager.getTray());
         mTabsWidget.setPrivateMode(mPrivateMode);
         mTabsWidget.setDelegate(() -> mWidgetManager.getTray().setTabsWidgetVisible(false));
         mWidgetManager.getTray().setTabsWidgetVisible(true);

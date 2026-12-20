@@ -29,7 +29,7 @@ public:
   void SetTransform(const vrb::Matrix& aTransform);
   void SetScale(const float scale);
   void SetPointerColor(const vrb::Color& aColor);
-  void SetHitWidget(const WidgetPtr& aWidget);
+  void SetHitWidget(const WidgetPtr& aWidget, bool hasOverlay);
 
   vrb::NodePtr GetRoot() const;
   const WidgetPtr& GetHitWidget() const;

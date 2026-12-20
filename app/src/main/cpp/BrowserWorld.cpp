@@ -475,6 +475,14 @@ BrowserWorld::State::UpdateControllers(bool& aRelayoutWidgets) {
   UpdateCinemaControls(aRelayoutWidgets);
 #endif
   EnsureControllerFocused();
+  // Auto 3D is a pass-through layer above the hit surface and its playback controls.
+  bool stereoVisible = false;
+  for (const auto& widget : widgets) {
+    if (widget->IsVisible() && widget->GetPlacement()->stereoOverlay) {
+      stereoVisible = true;
+      break;
+    }
+  }
   int leftBatteryLevel = -1;
   int rightBatteryLevel = -1;
   for (Controller& controller: controllers->GetControllers()) {
@@ -597,7 +605,7 @@ BrowserWorld::State::UpdateControllers(bool& aRelayoutWidgets) {
     if (controller.pointer) {
       const bool isMovingWindow = lockMode == LockMode::CONTROLLER;
       controller.pointer->SetVisible(!isMovingWindow && hitWidget.get() != nullptr && controller.hasAim);
-      controller.pointer->SetHitWidget(hitWidget);
+      controller.pointer->SetHitWidget(hitWidget, stereoVisible);
       if (hitWidget && controller.hasAim) {
         vrb::Matrix translation = vrb::Matrix::Translation(hitPoint);
         vrb::Matrix localRotation = vrb::Matrix::Rotation(hitNormal);

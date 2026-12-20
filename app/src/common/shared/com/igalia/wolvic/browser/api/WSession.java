@@ -2828,6 +2828,11 @@ public interface WSession {
 
 
     @UiThread
+    default void fullscreenLoop(boolean toggle, java.util.function.Consumer<Boolean> callback) {
+        callback.accept(null);
+    }
+
+    @UiThread
     default void resolveFullscreenVideo(java.util.function.Consumer<String> callback) {
         callback.accept(null);
     }

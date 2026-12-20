@@ -5,6 +5,22 @@
     android:orientation="vertical"
     android:padding="20dp">
 
+    <LinearLayout android:layout_width="match_parent" android:layout_height="48dp">
+        <Button android:id="@+id/cinema_repeat" style="@style/CinemaButton"
+            android:layout_width="150dp" android:layout_weight="0"
+            android:paddingHorizontal="3dp" android:visibility="invisible"/>
+        <FrameLayout android:id="@+id/cinema_grip" android:layout_width="0dp"
+            android:layout_weight="1" android:layout_height="match_parent"
+            android:contentDescription="@string/cinema_drag" android:clickable="true">
+            <View android:layout_width="180dp" android:layout_height="8dp"
+                android:layout_gravity="center" android:duplicateParentState="true"
+                android:background="@drawable/cinema_grip"/>
+        </FrameLayout>
+        <Button android:id="@+id/cinema_center" style="@style/CinemaButton"
+            android:layout_width="150dp" android:layout_weight="0"
+            android:text="@string/cinema_center"/>
+    </LinearLayout>
+
     <LinearLayout android:layout_width="match_parent" android:layout_height="52dp"
         android:gravity="center_vertical">
         <Button android:id="@+id/cinema_home" style="@style/CinemaButton"

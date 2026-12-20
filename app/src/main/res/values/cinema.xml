@@ -1,4 +1,10 @@
 <resources>
+    <string name="cinema_drag">Drag panel</string>
+    <string name="cinema_repeat">Loop</string>
+    <string name="cinema_repeat_on">Loop on</string>
+    <string name="cinema_repeat_off">Loop off</string>
+    <string name="cinema_repeat_unavailable">Unavailable</string>
+    <string name="cinema_center">Center panel</string>
     <string name="cinema_title">Size and curve</string>
     <string name="cinema_scale">Screen size · ×%1$.2f</string>
     <string name="cinema_arc">Curve · %1$d°</string>
@@ -10,7 +16,7 @@
     <string name="cinema_reset">Reset</string>
     <string name="cinema_done">Done</string>
     <string name="cinema_frame">Manual resize</string>
-    <string name="cinema_guide" formatted="false">In fullscreen, start the PC server and connect USB. Tap Enable or choose a preset. Adjust depth live from 5% to 300%. Standard is 100%. Leaving fullscreen stops 3D.\n\nChoose a size or drag the slider. At 180° the screen forms a semicircle. Manual resize resets zoom.\n\nRight grip + right stick   ↔ size   ↕ distance\nLeft grip + left stick   ↔ turn   ↕ tilt\nLeft grip + right stick   ↔ roll\nHold both grips for 1 second to reset zoom, distance and rotation.</string>
+    <string name="cinema_guide" formatted="false">Loop repeats the current fullscreen video. Hold the trigger on the white bar to move the panel. Center panel brings it back.\n\nIn fullscreen, start the PC server and connect USB. Tap Enable or choose a preset. Adjust depth live from 5% to 300%. Standard is 100%. Leaving fullscreen stops 3D.\n\nChoose a size or drag the slider. At 180° the screen forms a semicircle. Manual resize resets zoom.\n\nRight grip + right stick   ↔ size   ↕ distance\nLeft grip + left stick   ↔ turn   ↕ tilt\nLeft grip + right stick   ↔ roll\nHold both grips for 1 second to reset zoom, distance and rotation.</string>
     <string name="depth_off">Off</string>
     <string name="depth_soft">Subtle</string>
     <string name="depth_normal">Standard</string>

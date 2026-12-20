@@ -37,4 +37,39 @@ doc.fullscreenElement = {matches: () => true};
 assert.equal(resolve(), undefined);
 doc.fullscreenElement = null;
 assert.equal(resolve(), undefined);
-console.log("Fullscreen metadata checks passed");
+const events = new Map();
+video.addEventListener = (name, fn) => events.set(name, fn);
+video.removeEventListener = name => events.delete(name);
+video.loop = false;
+video.duration = 90;
+function loop(action = "toggleLoop") {
+  response = undefined;
+  onRequest({request: 8, action});
+  if (response) {
+    assert.equal(response.request, 8);
+    assert.deepEqual(Object.keys(response).sort(), ["loop", "request"]);
+  }
+  return response?.loop;
+}
+assert.equal(loop(), undefined);
+doc.fullscreenElement = {matches: () => true};
+assert.equal(loop(), undefined);
+doc.fullscreenElement = root;
+assert.equal(loop("loopState"), false);
+assert.equal(loop(), true);
+assert.equal(loop("loopState"), true);
+assert.equal(resolve(), "https://embed.invalid/watch");
+assert.equal(loop(), false);
+assert.equal(events.size, 0);
+assert.equal(loop(), true);
+events.get("emptied")();
+assert.equal(video.loop, false);
+assert.equal(events.size, 0);
+video.loop = true;
+assert.equal(loop(), false);
+events.get("loadstart")();
+assert.equal(video.loop, true);
+video.duration = Infinity;
+assert.equal(loop(), undefined);
+assert.equal(video.loop, true);
+console.log("Fullscreen metadata and loop checks passed");

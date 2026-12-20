@@ -196,10 +196,10 @@ Pointer::SetPointerColor(const vrb::Color& aColor) {
 }
 
 void
-Pointer::SetHitWidget(const crow::WidgetPtr &aWidget) {
+Pointer::SetHitWidget(const crow::WidgetPtr &aWidget, bool hasOverlay) {
   m.hitWidget = aWidget;
   if (m.layer) {
-    m.layer->SetDrawInFront(aWidget && aWidget->IsResizing());
+    m.layer->SetDrawInFront(hasOverlay || (aWidget && aWidget->IsResizing()));
   }
 }
 
