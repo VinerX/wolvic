@@ -1,0 +1,105 @@
+package com.igalia.wolvic.browser.api.impl;
+
+import android.os.Handler;
+import android.os.Looper;
+import androidx.annotation.NonNull;
+import org.json.JSONException;
+import org.json.JSONObject;
+import org.mozilla.geckoview.GeckoRuntime;
+import org.mozilla.geckoview.WebExtension;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Consumer;
+
+final class VideoSourceController {
+    private static final String APP = "cinemaDownload";
+    private final Map<SessionImpl, Frames> sessions = new HashMap<>();
+    private WebExtension extension;
+
+    VideoSourceController(GeckoRuntime runtime) {
+        runtime.getWebExtensionController().ensureBuiltIn(
+                "resource://android/assets/extensions/cinema_download/", "cinema-download@wolvic.local")
+                .accept(ext -> {
+                    extension = ext;
+                    sessions.forEach(this::register);
+                }, error -> android.util.Log.w(APP, "Video source extension unavailable"));
+    }
+
+    void attach(SessionImpl session) {
+        if (session.getGeckoSession().getSettings().getUsePrivateMode()) return;
+        Frames frames = new Frames();
+        sessions.put(session, frames);
+        if (extension != null) register(session, frames);
+    }
+
+    private void register(SessionImpl session, Frames frames) {
+        session.getGeckoSession().getWebExtensionController().setMessageDelegate(extension, frames, APP);
+    }
+
+    void detach(SessionImpl session) {
+        Frames frames = sessions.remove(session);
+        if (frames == null) return;
+        if (extension != null) register(session, null);
+        frames.finish(null);
+    }
+
+    void resolve(SessionImpl session, Consumer<String> callback) {
+        Frames frames = sessions.get(session);
+        if (frames == null || frames.ports.isEmpty() || frames.pending != null) {
+            callback.accept(null);
+            return;
+        }
+        frames.pending = callback;
+        int request = ++frames.serial;
+        JSONObject message = new JSONObject();
+        try {
+            message.put("request", request);
+        } catch (JSONException e) {
+            frames.finish(null);
+            return;
+        }
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            if (request == frames.serial) frames.finish(null);
+        }, 1800);
+        for (WebExtension.Port port : new ArrayList<>(frames.ports)) {
+            try {
+                port.postMessage(message);
+            } catch (IllegalStateException e) {
+                frames.ports.remove(port);
+            }
+        }
+    }
+
+    private static final class Frames implements WebExtension.MessageDelegate, WebExtension.PortDelegate {
+        final Set<WebExtension.Port> ports = new HashSet<>();
+        Consumer<String> pending;
+        int serial;
+
+        @Override public void onConnect(@NonNull WebExtension.Port port) {
+            ports.add(port);
+            port.setDelegate(this);
+        }
+
+        @Override public void onDisconnect(@NonNull WebExtension.Port port) {
+            ports.remove(port);
+        }
+
+        @Override public void onPortMessage(@NonNull Object data, @NonNull WebExtension.Port port) {
+            if (pending == null || !ports.contains(port) || !(data instanceof JSONObject)) return;
+            JSONObject reply = (JSONObject) data;
+            if (reply.optInt("request", -1) != serial) return;
+            String source = reply.optString("source");
+            if (source.startsWith("https://") && source.length() <= 8192) finish(source);
+        }
+
+        void finish(String source) {
+            Consumer<String> callback = pending;
+            pending = null;
+            if (callback != null) callback.accept(source);
+        }
+    }
+}

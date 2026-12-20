@@ -66,7 +66,7 @@ public class WidgetPlacement {
     public boolean showPointer = true;
     public boolean composited = false;
     public boolean layer = true;
-    public int layerPriority = 0; // Used for depth sorting
+    public int layerPriority = 0; // Foreground order for drawing and controller hits
     public boolean proxifyLayer = false;
     public float textureScale = SettingsStore.DISPLAY_DPI_DEFAULT / 100.0f;
     // Widget will be curved if enabled.

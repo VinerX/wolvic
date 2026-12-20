@@ -2827,6 +2827,11 @@ public interface WSession {
     WTextInput getTextInput();
 
 
+    @UiThread
+    default void resolveFullscreenVideo(java.util.function.Consumer<String> callback) {
+        callback.accept(null);
+    }
+
     @AnyThread
     void pageZoomIn();
 

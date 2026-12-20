@@ -79,5 +79,8 @@ app/schemas/
 # HVR app connect
 app/agconnect-services.json
 
+# Local Quest downloads and launchers
+/Quest-Local/
+
 # Token files
 .mls_token

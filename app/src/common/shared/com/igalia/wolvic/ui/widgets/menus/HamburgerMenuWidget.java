@@ -158,6 +158,7 @@ public class HamburgerMenuWidget extends UIWidget implements
     protected void initializeWidgetPlacement(WidgetPlacement aPlacement) {
         aPlacement.visible = false;
         aPlacement.width =  WidgetPlacement.dpDimension(getContext(), R.dimen.hamburger_menu_width);
+        aPlacement.layerPriority = 1;
         aPlacement.parentAnchorX = 1.0f;
         aPlacement.parentAnchorY = 1.0f;
         aPlacement.anchorX = 1.0f;

@@ -1,7 +1,5 @@
 package com.igalia.wolvic.ui.widgets;
 
-import android.content.Context;
-import android.view.LayoutInflater;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.SeekBar;
@@ -12,10 +10,8 @@ import com.igalia.wolvic.browser.CinemaSettings;
 
 import java.util.function.IntConsumer;
 
-final class CinemaQuality {
+final class CinemaQuality extends CinemaControls {
     private static final int[] SURFACES = {0, 1280, 1920, 2560, 3840};
-    private final LinearLayout panel;
-    private final Context context;
     private final CinemaSettings settings;
     private final Runnable reconnect, movePlane;
     private final IntConsumer setQuality;
@@ -26,8 +22,7 @@ final class CinemaQuality {
     private LinearLayout planes;
 
     CinemaQuality(LinearLayout panel, int activeWidth, Runnable reconnect, Runnable movePlane, IntConsumer setQuality) {
-        this.panel = panel;
-        context = panel.getContext();
+        super(panel);
         settings = new CinemaSettings(context);
         this.activeWidth = activeWidth;
         this.reconnect = reconnect;
@@ -87,32 +82,6 @@ final class CinemaQuality {
         warning.setTextSize(15);
     }
 
-    private String text(int id) { return context.getString(id); }
-    private int dp(int value) { return Math.round(value * context.getResources().getDisplayMetrics().density); }
-
-    private TextView label(String value) {
-        TextView label = new TextView(context);
-        label.setText(value);
-        label.setTextColor(context.getColor(R.color.cinema_label));
-        label.setTextSize(17);
-        label.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        panel.addView(label, -1, dp(30));
-        return label;
-    }
-
-    private LinearLayout row() {
-        LinearLayout row = new LinearLayout(context);
-        panel.addView(row, -1, dp(48));
-        return row;
-    }
-
-    private Button button(LinearLayout row, String name) {
-        Button button = (Button) LayoutInflater.from(context).inflate(R.layout.cinema_preset, row, false);
-        button.setText(name);
-        row.addView(button);
-        return button;
-    }
-
     private void toggle(LinearLayout row, int mask, String on, String off) {
         boolean enabled = (flags & mask) != 0;
         Button button = button(row, enabled || off == null ? on : off);
@@ -124,23 +93,6 @@ final class CinemaQuality {
             if (off != null) button.setText(button.isSelected() ? on : off);
             reconnect.run();
         });
-    }
-
-    private LinearLayout choices(String[] names, int selected, IntConsumer change) {
-        LinearLayout row = row();
-        for (int i = 0; i < names.length; i++) {
-            int value = i;
-            button(row, names[i]).setOnClickListener(v -> {
-                select(row, value);
-                change.accept(value);
-            });
-        }
-        select(row, selected);
-        return row;
-    }
-
-    private static void select(LinearLayout row, int value) {
-        for (int i = 0; i < row.getChildCount(); i++) row.getChildAt(i).setSelected(i == value);
     }
 
     private void setPop(int value) {

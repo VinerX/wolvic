@@ -39,6 +39,12 @@ public class SessionImpl implements WSession {
     private TextInputImpl mTextInput;
     private PanZoomControllerImpl mPanZoomController;
     private PageZoomController mPageZoomController;
+    private VideoSourceController videoSources;
+
+    @Override public void resolveFullscreenVideo(java.util.function.Consumer<String> callback) {
+        if (videoSources == null) callback.accept(null);
+        else videoSources.resolve(this, callback);
+    }
     private Method mGeckoLocationMethod;
     private UrlUtilsVisitor mUrlUtilsVisitor;
 
@@ -100,6 +106,8 @@ public class SessionImpl implements WSession {
         mSession.open(((RuntimeImpl)runtime).getGeckoRuntime());
         mPageZoomController = ((RuntimeImpl)runtime).getPageZoomController();
         mPageZoomController.attach(this);
+        videoSources = ((RuntimeImpl)runtime).videoSources();
+        videoSources.attach(this);
     }
 
     @Override
@@ -109,6 +117,10 @@ public class SessionImpl implements WSession {
 
     @Override
     public void close() {
+        if (videoSources != null) {
+            videoSources.detach(this);
+            videoSources = null;
+        }
         if (mPageZoomController != null) {
             mPageZoomController.detach(this);
             mPageZoomController = null;

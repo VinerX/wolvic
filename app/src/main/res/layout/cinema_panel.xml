@@ -16,6 +16,10 @@
             android:layout_width="164dp" android:layout_weight="0" android:text="@string/cinema_help"/>
     </LinearLayout>
 
+    <LinearLayout android:id="@+id/download_controls" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical"
+        android:visibility="gone" android:gravity="center_vertical"/>
+
     <LinearLayout android:id="@+id/quality_controls" android:layout_width="match_parent"
         android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical"
         android:visibility="gone" android:gravity="center_vertical"/>
@@ -59,6 +63,8 @@
     <LinearLayout android:layout_width="match_parent" android:layout_height="54dp">
         <Button android:id="@+id/cinema_frame" style="@style/CinemaButton"
             android:text="@string/cinema_frame"/>
+        <Button android:id="@+id/cinema_download" style="@style/CinemaButton"
+            android:text="@string/offline_title" android:visibility="gone"/>
         <Button android:id="@+id/cinema_reset" style="@style/CinemaButton"
             android:text="@string/cinema_reset"/>
         <Button android:id="@+id/cinema_done" style="@style/CinemaButton"

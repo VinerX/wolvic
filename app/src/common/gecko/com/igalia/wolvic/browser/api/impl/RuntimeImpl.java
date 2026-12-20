@@ -38,6 +38,11 @@ public class RuntimeImpl implements WRuntime {
     private WebExtensionControllerImpl mWebExtensionController;
     private GeckoWebExecutor mExecutor;
     private PageZoomController mPageZoomController;
+    private final VideoSourceController videoSources;
+
+    VideoSourceController videoSources() {
+        return videoSources;
+    }
 
     public RuntimeImpl(Context ctx, WRuntimeSettings settings) {
         mContext = ctx;
@@ -78,6 +83,7 @@ public class RuntimeImpl implements WRuntime {
         mRuntime = GeckoRuntime.create(ctx, builder.build());
 
         mRuntime.warmUp();
+        videoSources = new VideoSourceController(mRuntime);
         
         mSettings = new RuntimeSettingsImpl(mRuntime, settings);
         mWebExtensionController = new WebExtensionControllerImpl(mRuntime);

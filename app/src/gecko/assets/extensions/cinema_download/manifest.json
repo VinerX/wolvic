@@ -1,0 +1,28 @@
+{
+  "manifest_version": 2,
+  "name": "Wolvic Cinema Download",
+  "version": "1.0",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "cinema-download@wolvic.local"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*/*",
+        "http://*/*"
+      ],
+      "all_frames": true,
+      "js": [
+        "source.js"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "permissions": [
+    "geckoViewAddons",
+    "nativeMessaging",
+    "nativeMessagingFromContent"
+  ]
+}

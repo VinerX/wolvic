@@ -570,7 +570,12 @@ BrowserWorld::State::UpdateControllers(bool& aRelayoutWidgets) {
         bool isInWidget = false;
         const bool clamp = !widget->IsResizing() && !movingWidget;
         if (widget->TestControllerIntersection(start, direction, result, normal, clamp, isInWidget, distance)) {
-          if (isInWidget && (distance < hitDistance)) {
+          // A foreground panel can overlap its curved parent in world space.
+          // Match the compositing priority before comparing physical distance.
+          const auto priority = widget->GetPlacement()->layerPriority;
+          const auto current = hitWidget ? hitWidget->GetPlacement()->layerPriority : priority;
+          if (isInWidget && distance >= 0.0f && distance < farClip &&
+              (priority > current || (priority == current && distance < hitDistance))) {
             hitWidget = widget;
             hitDistance = distance;
             hitPoint = result;

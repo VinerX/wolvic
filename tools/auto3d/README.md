@@ -49,3 +49,32 @@ requires Spandrel and WOLVIC_UPSCALER pointing to the verified realesr-animevide
 This PC-only test is separate from the streaming server and browser.
 
 Run verify.py without a headset streaming to check the local request and response path. Run depth.py with a 120-frame or longer test video in build/quest-review/marker.mp4 to benchmark the model. The first 20 iterations warm up the GPU. Use adb logcat -s AutoDepth:I for timing summaries. Times end when the app submits a stereo buffer and exclude display scanout.
+
+## Offline downloads on Windows
+
+Use the debug APK on a trusted Quest and PC. Install yt-dlp and PyAV in the same Python environment.
+For enhancement also install Spandrel and set WOLVIC_UPSCALE_DIR to the local directory containing
+realesr-animevideov3.pth and RealESRGAN_x2plus.pth. Only pinned weights are loaded. Run
+`./tools/auto3d/offline.ps1 -Python python -Adb adb` after connecting the headset.
+The script pairs the PC with the private files of com.igalia.wolvic.dev and forwards a second
+USB socket to the queue on loopback port 49179. Run it again after reconnecting.
+The queue runs independently of the live server and stops at sign-out. Jobs are held in memory.
+
+Open a regular, non-private fullscreen player, then Size and curve / Download. Select a preset
+or change output height, enhancement and SBS model independently. Queue on PC sends a link only
+after confirmation. The renderer uses the saved Auto 3D strength and pop-out at that instant.
+Original saves the available stream without enhancement. Output height is limited to 2160
+and width to 3840 per eye. SBS is full width, left eye first. Rendered MKV files keep the first
+audio track. Each job gets a directory under Quest-Local/Videos with an original and preset.json.
+The most recent job can be cancelled from the headset. Finished originals are retained. The worker
+checks for 4 GiB free space periodically. Processing can compete with live playback for GPU resources.
+
+The built-in extension checks fullscreen documents including iframes. It tries the current HTTPS
+media source, a single observed HLS/DASH manifest for blob playback, or the embed URL. Signed URLs
+may include temporary access tokens. Cookies and browser storage are never exported. Only use
+links intended for your PC and content you can save. Login-only sites, DRM, live streams,
+nonstandard players, network restrictions and expired links can prevent downloads.
+
+Run `node tools/auto3d/test_source.js` for mocked document metadata and
+`python tools/auto3d/test_offline.py` for generated MP4, HLS and DASH fixtures with FFmpeg on PATH.
+Setting WOLVIC_UPSCALE_DIR enables both GPU model combinations in the latter test.

@@ -1,0 +1,164 @@
+package com.igalia.wolvic.ui.widgets;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.view.View;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import com.igalia.wolvic.R;
+import com.igalia.wolvic.browser.CinemaSettings;
+import com.igalia.wolvic.browser.SettingsStore;
+import com.igalia.wolvic.browser.engine.Session;
+
+import org.json.JSONObject;
+
+import java.util.UUID;
+
+final class CinemaDownloads extends CinemaControls {
+    private static final int[] HEIGHTS = {0, 1080, 1440, 2160};
+    private static final int[][] TEMPLATES = {{0,0,0}, {2,2,0}, {0,0,1}, {2,2,2}};
+    private final SharedPreferences prefs;
+    private final CinemaQueue queue;
+    private final LinearLayout templates, heights, models, stereo;
+    private final Button submit, cancel;
+    private final TextView status;
+    private WindowWidget window;
+    private int height, model, depth;
+    private String job;
+    private boolean sending;
+    private int generation;
+
+    CinemaDownloads(LinearLayout panel) {
+        super(panel);
+        prefs = context.getSharedPreferences("offline_video", Context.MODE_PRIVATE);
+        queue = new CinemaQueue(context);
+        job = prefs.getString("job", "");
+        label(text(R.string.offline_template));
+        templates = choices(new String[]{text(R.string.offline_original), "2D 1440p", "3D SBS",
+                "3D 1440p"}, -1, this::template);
+        label(text(R.string.offline_resolution));
+        heights = choices(new String[]{text(R.string.offline_source), "1080p", "1440p", "2160p"}, -1,
+                i -> { height = i; save(); });
+        label(text(R.string.offline_up));
+        models = choices(new String[]{text(R.string.depth_off), "AnimeVideo v3", "RealESRGAN ×2"}, -1,
+                i -> { model = i; save(); });
+        label(text(R.string.offline_depth));
+        stereo = choices(new String[]{"2D", "3D · Small", "3D · Base"}, -1,
+                i -> { depth = i; save(); });
+        status = label(text(R.string.offline_notice));
+        status.setTextSize(15);
+        status.getLayoutParams().height = dp(54);
+        LinearLayout actions = row();
+        submit = button(actions, text(R.string.offline_add));
+        cancel = button(actions, text(R.string.offline_cancel));
+        submit.setOnClickListener(v -> enqueue());
+        cancel.setOnClickListener(v -> query("cancel"));
+        height = prefs.getInt("height", 0);
+        model = prefs.getInt("model", 0);
+        depth = prefs.getInt("depth", 0);
+        save();
+    }
+
+    private void save() {
+        prefs.edit().putInt("height", height).putInt("model", model).putInt("depth", depth).apply();
+        select(heights, height);
+        select(models, model);
+        select(stereo, depth);
+        int preset = -1;
+        for (int i = 0; i < TEMPLATES.length; ++i) {
+            int[] row = TEMPLATES[i];
+            if (row[0] == height && row[1] == model && row[2] == depth) preset = i;
+        }
+        select(templates, preset);
+    }
+
+    private void template(int i) {
+        height = TEMPLATES[i][0];
+        model = TEMPLATES[i][1];
+        depth = TEMPLATES[i][2];
+        save();
+    }
+
+    void reset() { template(0); }
+
+    void display(WindowWidget target) {
+        generation++;
+        window = target;
+        panel.removeCallbacks(poll);
+        panel.setVisibility(target == null ? View.GONE : View.VISIBLE);
+        cancel.setEnabled(false);
+        if (target != null && !sending && !job.isEmpty()) query("status");
+    }
+
+    private void enqueue() {
+        if (window == null || !window.canStreamDepth() || sending) return;
+        Session session = window.getSession();
+        String page = session.getCurrentUri();
+        if (session.getWSession() == null || page == null) return;
+        int ticket = ++generation;
+        panel.removeCallbacks(poll);
+        sending = true;
+        submit.setEnabled(false);
+        cancel.setEnabled(false);
+        status.setText(R.string.offline_resolving);
+        int[] options = {HEIGHTS[height], model, depth,
+                SettingsStore.getInstance(context).getDepthPercent(DepthStrength.STANDARD),
+                new CinemaSettings(context).option("pop", 0, -100, 100)};
+        session.getWSession().resolveFullscreenVideo(source -> {
+            if (ticket != generation || window == null || !window.canStreamDepth()
+                    || window.getSession() != session || !session.isActive()
+                    || !page.equals(session.getCurrentUri()) || source == null) {
+                sending = false;
+                submit.setEnabled(true);
+                status.setText(R.string.offline_no_source);
+                return;
+            }
+            String id = UUID.randomUUID().toString();
+            queue.request("add", id, source, options, reply -> {
+                sending = false;
+                submit.setEnabled(true);
+                if (reply.optString("state").equals("queued")) {
+                    job = id;
+                    prefs.edit().putString("job", job).apply();
+                }
+                update(reply);
+            });
+        });
+    }
+
+    private final Runnable poll = () -> query("status");
+
+    private void query(String action) {
+        if (window == null || job.isEmpty() || sending) return;
+        panel.removeCallbacks(poll);
+        int ticket = ++generation;
+        queue.request(action, job, null, null, reply -> {
+            if (ticket == generation) update(reply);
+        });
+    }
+
+    private void update(JSONObject reply) {
+        String state = reply.optString("state");
+        int label;
+        boolean active = false;
+        switch (state) {
+            case "queued": label = R.string.offline_queued; active = true; break;
+            case "download": label = R.string.offline_fetch; active = true; break;
+            case "render": label = R.string.offline_render; active = true; break;
+            case "done": label = R.string.offline_done; break;
+            case "cancelled": label = R.string.offline_cancelled; break;
+            case "space": label = R.string.offline_space; break;
+            case "failed": label = R.string.offline_failed; break;
+            case "busy": label = R.string.offline_busy; break;
+            case "missing": label = R.string.offline_notice; break;
+            default: label = R.string.offline_disconnected;
+        }
+        int percent = reply.optInt("progress", -1);
+        String progress = percent >= 0 ? " · " + percent + "%" : "";
+        status.setText(text(label) + progress);
+        cancel.setEnabled(active);
+        if (active && window != null) panel.postDelayed(poll, 1800);
+    }
+}

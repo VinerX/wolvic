@@ -355,6 +355,12 @@ public class NavigationBarWidget extends UIWidget implements WSession.Navigation
         });
 
         if (DeviceType.isOculus6DOFBuild()) {
+            mBinding.navigationBarNavigation.menuButton.setOnLongClickListener(view -> {
+                if (mAttachedWindow == null || !mAttachedWindow.getPlacement().cinemaScreen) return false;
+                hideMenu();
+                enterResizeMode();
+                return true;
+            });
             mBinding.navigationBarFullscreen.fullScreenResizeEnterButton.setTooltipText(getContext().getString(R.string.cinema_title));
         }
         mBinding.navigationBarFullscreen.fullScreenResizeEnterButton.setOnClickListener(view -> {

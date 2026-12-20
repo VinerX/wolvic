@@ -1,0 +1,24 @@
+<resources>
+    <string name="offline_title">Download</string>
+    <string name="offline_template">Preset · saved on the headset</string>
+    <string name="offline_original">Original</string>
+    <string name="offline_resolution">Output height · keeps aspect ratio</string>
+    <string name="offline_source">Source</string>
+    <string name="offline_up">Enhancement model · runs on PC</string>
+    <string name="offline_depth">Format and depth model · uses Auto 3D strength</string>
+    <string name="offline_notice">Link sent to PC over USB. Folder Quest-Local/Videos</string>
+    <string name="offline_add">Queue on PC</string>
+    <string name="offline_cancel">Cancel latest</string>
+    <string name="offline_resolving">Finding the video source…</string>
+    <string name="offline_no_source">No supported HTTPS video source in this player.</string>
+    <string name="offline_queued">Queued on PC</string>
+    <string name="offline_fetch">Downloading on PC</string>
+    <string name="offline_render">Original saved · processing</string>
+    <string name="offline_done">Saved to Quest-Local/Videos</string>
+    <string name="offline_cancelled">Cancelled · any completed original is kept</string>
+    <string name="offline_space">Low disk space · 4 GB reserved</string>
+    <string name="offline_failed">Download or processing failed. Check source access and models.</string>
+    <string name="offline_busy">Video already queued or queue full.</string>
+    <string name="offline_disconnected">Queue unavailable. Check USB and the PC download service.</string>
+    <string name="offline_help">Open a video fullscreen. Choose a preset and adjust height, enhancement and format. The panel remembers your settings.\n\nQueue on PC sends a link over USB without cookies. The PC stores the original in Quest-Local/Videos and processes it in the background. SBS uses Auto 3D strength and pop-out even when Auto 3D is off.\n\nAnimeVideo is faster. RealESRGAN and Base can take a long time. Status and cancellation apply to the latest job. Closing the panel keeps the queue running. Protected streams and some embedded videos are unavailable.</string>
+</resources>
